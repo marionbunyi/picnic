@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Picnic Draw & Reveal</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+  --pink:#ff6b9a;--yellow:#ffd447;--blue:#48b9ef;
+  --green:#55c995;--purple:#9274ee;--dark:#26334a;
+}
+body{
+  margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--dark);
+  background:#fff4dc url("https://raw.githubusercontent.com/marionbunyi/picnic/main/picnic%20background.jpg") center/cover fixed;
+}
+button,input{font:inherit}
+button{border:0;border-radius:15px;padding:13px 19px;font-weight:900;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}
+.page{min-height:100vh;padding:16px;background:#ffffffa8}
+.panel{
+  width:min(1050px,100%);margin:12px auto;background:#ffffffed;
+  border:4px solid white;border-radius:25px;padding:20px;
+  box-shadow:0 7px 22px #39445b25;
+}
+h1,h2,h3{text-align:center;margin:8px 0 16px}
+h1{font-size:clamp(27px,5vw,44px);color:#f05c91}
+h2{font-size:clamp(22px,4vw,32px)}
+.subtitle{text-align:center;font-weight:bold;color:#64748b}
+.row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.primary{background:var(--green);color:#143d32}
+.blue{background:var(--blue);color:#123b52}
+.pink{background:var(--pink);color:white}
+.yellow{background:var(--yellow);color:#594300}
+.purple{background:var(--purple);color:white}
+.red{background:#ff7777;color:white}
+.gray{background:#e7edf5;color:#35445a}
+.big{font-size:clamp(18px,3vw,25px);padding:17px 25px}
+input{
+  border:2px solid #d7e0ed;border-radius:12px;padding:13px;
+  min-width:0;font-size:18px;width:100%;
+}
+.field{display:flex;flex-direction:column;gap:7px;min-width:180px;flex:1}
+.field label{font-weight:bold}
+.card{
+  background:white;border:3px solid #e7edf5;border-radius:18px;
+  padding:15px;margin:10px 0;
+}
+.role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.role-card{
+  border:4px solid white;border-radius:22px;background:#fff;
+  padding:20px;text-align:center;box-shadow:0 5px 15px #0001;
+}
+.role-card img{width:110px;height:110px;object-fit:contain}
+.role-card button{width:100%;margin-top:10px}
+.room-code{
+  font-size:clamp(36px,8vw,65px);font-weight:1000;letter-spacing:8px;
+  color:#f05c91;text-align:center;background:#fff1f6;
+  border-radius:18px;padding:12px;
+}
+#videoScreen{
+  position:fixed;inset:0;background:#101827;z-index:1000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:15px;color:white;
+}
+#clueVideo{width:100%;height:calc(100% - 100px);object-fit:contain}
+.video-controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:12px}
+.video-controls button{font-size:clamp(17px,3vw,24px)}
+#drawingArea{
+  position:relative;background:white;border:4px solid #dce5ef;
+  border-radius:18px;overflow:hidden;touch-action:none;
+}
+#drawCanvas{display:block;width:100%;height:100%;touch-action:none}
+#handsOverlay{
+  position:absolute;inset:0;background:#26334aee;color:white;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;font-size:clamp(34px,8vw,76px);font-weight:1000;
+  z-index:5;pointer-events:all;
+}
+#timer{font-size:clamp(30px,6vw,52px);font-weight:1000;color:#f05c91}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.gallery-card{background:white;border:3px solid #e6edf5;border-radius:15px;padding:10px}
+.gallery-card img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:9px}
+.gallery-card strong{display:block;text-align:center;margin:7px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.toolbar button{padding:10px 13px}
+#studentCanvasWrap{width:100%;height:min(55vh,480px)}
+.status{text-align:center;font-weight:bold;padding:10px;color:#53657a}
+.student-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.student-chip{background:#e9f8f1;padding:8px 12px;border-radius:20px;font-weight:bold}
+.fullscreen-gallery{
+ position:fixed;inset:0;background:#fff4dc;z-index:900;overflow:auto;padding:15px
+}
+.fullscreen-gallery #gallery{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(max-width:600px){
+ .page{padding:7px}.panel{padding:13px}
+ .role-grid{grid-template-columns:1fr}
+ .toolbar button{font-size:14px;padding:9px}
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<!-- HOME -->
+<section id="home" class="panel">
+  <h1>🧺 Picnic Draw & Reveal!</h1>
+  <p class="subtitle">Watch the clue. Draw the answer. Show your picture!</p>
+  <div class="role-grid">
+    <div class="role-card">
+      <img src="https://raw.githubusercontent.com/marionbunyi/picnic/main/teacher.png" alt="Teacher">
+      <h2>TEACHER</h2>
+      <p>Projector and game controls</p>
+      <button class="pink big" onclick="createRoom()">TEACHER START</button>
+    </div>
+    <div class="role-card">
+      <img src="https://raw.githubusercontent.com/marionbunyi/picnic/main/student.png" alt="Student">
+      <h2>STUDENT</h2>
+      <p>Join and draw on your iPad</p>
+      <button class="blue big" onclick="showStudentJoin()">STUDENT JOIN</button>
+    </div>
+  </div>
+  <div id="connectionStatus" class="status">Connecting to game...</div>
+</section>
+
+<!-- STUDENT JOIN -->
+<section id="studentJoin" class="panel hidden">
+  <h1>👩‍🎨 Join the Picnic Game!</h1>
+  <div class="field">
+    <label>Room Code</label>
+    <input id="joinCode" maxlength="6" placeholder="Enter room code" autocomplete="off">
+  </div>
+  <br>
+  <div class="field">
+    <label>Your Name</label>
+    <input id="studentName" maxlength="20" placeholder="Enter your name" autocomplete="off">
+  </div>
+  <br>
+  <div class="row">
+    <button class="primary big" onclick="joinRoom()">JOIN GAME</button>
+    <button class="gray" onclick="goHome()">BACK</button>
+  </div>
+  <div id="joinMessage" class="status"></div>
+</section>
+
+<!-- STUDENT GAME -->
+<section id="studentGame" class="panel hidden">
+  <h1>🎨 Draw Your Picnic Food!</h1>
+  <div class="row">
+    <div id="studentTimer" class="timer">Waiting...</div>
+  </div>
+  <div id="studentStatus" class="status">Wait for your teacher to start.</div>
+  <div class="toolbar">
+    <button class="gray" onclick="setColor('#222222')">Black</button>
+    <button class="pink" onclick="setColor('#ff4f87')">Pink</button>
+    <button class="blue" onclick="setColor('#239ee8')">Blue</button>
+    <button class="yellow" onclick="setColor('#f0b800')">Yellow</button>
+    <button class="primary" onclick="setColor('#28a66b')">Green</button>
+    <button class="purple" onclick="setColor('#8b5cf6')">Purple</button>
+    <button class="gray" onclick="setEraser()">Eraser</button>
+    <button class="gray" onclick="undoDraw()">Undo</button>
+    <button class="red" onclick="clearDrawing()">Clear</button>
+  </div>
+  <div class="row">
+    <label><b>Brush size</b></label>
+    <input id="brushSize" type="range" min="2" max="24" value="6" style="width:150px">
+  </div>
+  <div id="studentCanvasWrap">
+    <div id="drawingArea" style="width:100%;height:100%">
+      <canvas id="drawCanvas"></canvas>
+      <div id="handsOverlay" class="hidden">🙌 HANDS UP!<br>STOP DRAWING!</div>
+    </div>
+  </div>
+  <div id="submitStatus" class="status">Your drawing will be submitted when time is up.</div>
+</section>
+
+<!-- TEACHER DASHBOARD -->
+<section id="teacherGame" class="panel hidden">
+  <h1>🧺 Picnic Draw & Reveal</h1>
+  <p class="subtitle">Share this room code with your students.</p>
+  <div id="roomCodeDisplay" class="room-code">------</div>
+  <h3>Students in the room: <span id="studentCount">0</span></h3>
+  <div id="studentList" class="student-list"></div>
+
+  <div class="card">
+    <h2>🎬 Video Clue</h2>
+    <p class="subtitle">Choose a clue video. Play it on the projector for your students.</p>
+    <div class="field">
+      <label>Select a video clue</label>
+      <select id="videoChoice" style="font-size:18px;padding:12px;border-radius:12px;border:2px solid #d7e0ed">
+        <option value="cookies.mp4">🍪 Cookies</option>
+        <option value="french fries.mp4">🍟 French Fries</option>
+        <option value="fried chicken.mp4">🍗 Fried Chicken</option>
+        <option value="pizza.mp4">🍕 Pizza</option>
+        <option value="sandwich.mp4">🥪 Sandwich</option>
+        <option value="water.mp4">💧 Water</option>
+        <option value="plate.mp4">🍽️ Plate</option>
+        <option value="fork.mp4">🍴 Fork</option>
+        <option value="spoon.mp4">🥄 Spoon</option>
+      </select>
+    </div>
+    <br>
+    <div class="row">
+      <button class="pink big" onclick="playClue()">▶ PLAY VIDEO CLUE</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⏱ Drawing Timer</h2>
+    <div class="row">
+      <div class="field">
+        <label>Minutes</label>
+        <input type="number" id="minutes" min="0" max="30" value="1">
+      </div>
+      <div class="field">
+        <label>Seconds</label>
+        <input type="number" id="seconds" min="0" max="59" value="0">
+      </div>
+    </div>
+    <br>
+    <div id="teacherTimer" style="text-align:center;font-size:48px;font-weight:1000;color:#f05c91">01:00</div>
+    <div class="row">
+      <button class="primary big" id="startButton" onclick="startDrawing()">▶ START DRAWING</button>
+      <button class="red" onclick="stopDrawing()">STOP TIMER</button>
+    </div>
+    <p class="subtitle">The timer starts on all student iPads at the same time.</p>
+  </div>
+
+  <div class="card">
+    <h2>🖼 Student Drawings</h2>
+    <div class="row">
+      <button class="blue" onclick="loadGallery()">REFRESH DRAWINGS</button>
+      <button class="purple" onclick="toggleReveal()">REVEAL / HIDE</button>
+      <button class="yellow" onclick="openFullscreenGallery()">FULL SCREEN REVEAL</button>
+      <button class="red" onclick="clearRound()">CLEAR ROUND</button>
+    </div>
+    <p id="galleryStatus" class="status">Drawings will appear here after students submit.</p>
+    <div id="gallery"></div>
+  </div>
+  <div class="row">
+    <button class="gray" onclick="goHome()">EXIT GAME</button>
+  </div>
+</section>
+
+</div>
+
+<!-- FULLSCREEN VIDEO CLUE -->
+<div id="videoScreen" class="hidden">
+  <video id="clueVideo" playsinline controls></video>
+  <div class="video-controls">
+    <button class="yellow" onclick="replayVideo()">↻ REPLAY VIDEO</button>
+    <button class="primary" onclick="backToDrawing()">← BACK TO DRAWING</button>
+  </div>
+</div>
+
+<!-- FULLSCREEN GALLERY -->
+<div id="fullscreenGallery" class="fullscreen-gallery hidden">
+  <div class="row">
+    <h1 style="flex:1">🎉 Picnic Drawing Gallery!</h1>
+    <button class="red" onclick="closeFullscreenGallery()">✕ CLOSE</button>
+  </div>
+  <div id="fullGallery" class="gallery"></div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+/* YOUR EXISTING FIREBASE PROJECT */
+const firebaseConfig={
+  apiKey:"AIzaSyCQso3C3mYX8n9OPt0ReBCkiX9pMg9YxE34",
+  authDomain:"drawing-reveal.firebaseapp.com",
+  databaseURL:"https://drawing-reveal-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"drawing-reveal",
+  storageBucket:"drawing-reveal.firebasestorage.app",
+  messagingSenderId:"120401215529",
+  appId:"1:120401215529:web:a3f17cb8fe0c6ea8765c38",
+  measurementId:"G-NFWGH0J75B"
+};
+
+let db=null,roomCode="",role="",myId="",myName="";
+let roomRef=null,roomListener=null,offset=0;
+let drawingActive=false,roundEnded=false,revealed=false;
+let timerInterval=null,canvas=null,ctx=null;
+let drawing=false,lastX=0,lastY=0,currentColor="#222222";
+let erasing=false,undoStack=[],galleryData={};
+let submitted=false;
+
+try{
+  firebase.initializeApp(firebaseConfig);
+  db=firebase.database();
+  db.ref(".info/serverTimeOffset").on("value",s=>{offset=s.val()||0});
+  document.getElementById("connectionStatus").textContent="Connected to game server!";
+}catch(e){
+  document.getElementById("connectionStatus").textContent="Connection error: "+e.message;
+}
+
+function show(id){
+  ["home","studentJoin","studentGame","teacherGame"].forEach(x=>
+    document.getElementById(x).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+function goHome(){
+  if(roomListener&&roomRef)roomRef.off("value",roomListener);
+  clearInterval(timerInterval);
+  document.getElementById("videoScreen").classList.add("hidden");
+  document.getElementById("fullscreenGallery").classList.add("hidden");
+  show("home");
+}
+function showStudentJoin(){show("studentJoin")}
+
+function makeCode(){
+  return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+function makeId(){
+  return "s_"+Math.random().toString(36).substring(2,12);
+}
+
+/* TEACHER CREATES ROOM */
+async function createRoom(){
+  if(!db){alert("The game server is not connected.");return}
+  role="teacher";
+  roomCode=makeCode();
+  roomRef=db.ref("rooms/"+roomCode);
+  const initial={
+    createdAt:firebase.database.ServerValue.TIMESTAMP,
+    status:"waiting",
+    revealed:false,
+    roundActive:false,
+    drawings:{},
+    students:{},
+    prompt:"Picnic",
+    duration:60,
+    endsAt:0
+  };
+  try{
+    await roomRef.set(initial);
+    document.getElementById("roomCodeDisplay").textContent=roomCode;
+    show("teacherGame");
+    listenToRoom();
+  }catch(e){alert("Could not create room: "+e.message)}
+}
+
+/* STUDENT JOINS ROOM */
+async function joinRoom(){
+  if(!db){alert("The game server is not connected.");return}
+  const code=document.getElementById("joinCode").value.trim().toUpperCase();
+  const name=document.getElementById("studentName").value.trim();
+  const msg=document.getElementById("joinMessage");
+  if(code.length!==6||!name){msg.textContent="Please enter the 6-letter room code and your name.";return}
+  roomCode=code;myName=name;myId=makeId();role="student";
+  roomRef=db.ref("rooms/"+roomCode);
+  try{
+    const snap=await roomRef.once("value");
+    if(!snap.exists()){msg.textContent="Room not found. Check the code.";return}
+    await roomRef.child("students/"+myId).set({
+      name:myName,joinedAt:firebase.database.ServerValue.TIMESTAMP
+    });
+    show("studentGame");
+    setupCanvas();
+    listenToRoom();
+  }catch(e){msg.textContent="Could not join: "+e.message}
+}
+
+/* ROOM LISTENER */
+function listenToRoom(){
+  if(roomListener&&roomRef)roomRef.off("value",roomListener);
+  roomListener=snap=>{
+    if(!snap.exists())return;
+    const data=snap.val()||{};
+    const students=data.students||{};
+    const drawings=data.drawings||{};
+    galleryData=drawings;
+    revealed=!!data.revealed;
+    drawingActive=!!data.roundActive;
+    roundEnded=!drawingActive && !!data.endsAt;
+    if(role==="teacher"){
+      document.getElementById("studentCount").textContent=Object.keys(students).length;
+      document.getElementById("studentList").innerHTML=Object.values(students)
+        .map(s=>`<span class="student-chip">${escapeHTML(s.name||"Student")}</span>`).join("");
+      document.getElementById("startButton").disabled=!!data.roundActive;
+      if(data.roundActive){
+        document.getElementById("galleryStatus").textContent="Students are drawing...";
+      }
+      updateTimer(data.endsAt||0,"teacherTimer");
+      renderGallery(drawings,revealed,"gallery");
+    }else{
+      if(data.roundActive){
+        document.getElementById("handsOverlay").classList.add("hidden");
+        document.getElementById("studentStatus").textContent="✏️ DRAW NOW!";
+        document.getElementById("submitStatus").textContent="Keep drawing until time is up!";
+        updateTimer(data.endsAt||0,"studentTimer");
+      }else if(data.endsAt && serverNow()>=data.endsAt){
+        finishStudentDrawing();
+      }else{
+        document.getElementById("studentTimer").textContent="WAIT";
+        document.getElementById("studentStatus").textContent="Wait for your teacher to start.";
+      }
+      if(data.revealed){
+        document.getElementById("studentStatus").textContent="🎉 Look at the drawings on the screen!";
+      }
+    }
+  };
+  roomRef.on("value",roomListener);
+}
+function serverNow(){return Date.now()+offset}
+
+/* VIDEO CLUE */
+function playClue(){
+  const filename=document.getElementById("videoChoice").value;
+  const url="https://raw.githubusercontent.com/marionbunyi/picnic/main/"+encodeURIComponent(filename);
+  const video=document.getElementById("clueVideo");
+  video.src=url;
+  document.getElementById("videoScreen").classList.remove("hidden");
+  video.currentTime=0;
+  video.play().catch(()=>{});
+}
+function replayVideo(){
+  const video=document.getElementById("clueVideo");
+  video.currentTime=0;
+  video.play().catch(()=>{});
+}
+function backToDrawing(){
+  const video=document.getElementById("clueVideo");
+  video.pause();
+  document.getElementById("videoScreen").classList.add("hidden");
+}
+
+/* TIMER */
+function getDuration(){
+  let m=Math.max(0,Math.min(30,Number(document.getElementById("minutes").value)||0));
+  let s=Math.max(0,Math.min(59,Number(document.getElementById("seconds").value)||0));
+  return m*60+s;
+}
+function startDrawing(){
+  const duration=getDuration();
+  if(duration<1){alert("Please set at least 1 second.");return}
+  if(!roomRef)return;
+  const now=serverNow();
+  roomRef.update({
+    duration:duration,
+    prompt:"Picnic",
+    drawings:{},
+    revealed:false,
+    status:"drawing",
+    roundActive:true,
+    endsAt:now+duration*1000
+  });
+  roundEnded=false;
+  submitted=false;
+  document.getElementById("gallery").innerHTML="";
+  document.getElementById("galleryStatus").textContent="Students are drawing...";
+}
+function stopDrawing(){
+  if(!roomRef)return;
+  roomRef.update({
+    roundActive:false,
+    status:"ended",
+    endsAt:serverNow()
+  });
+  roomRef.child("drawings").once("value").then(s=>renderGallery(s.val()||{},false,"gallery"));
+}
+function updateTimer(endsAt,elementId){
+  clearInterval(timerInterval);
+  const el=document.getElementById(elementId);
+  if(!endsAt){el.textContent=elementId==="studentTimer"?"WAIT":"00:00";return}
+  function tick(){
+    const remaining=Math.max(0,Math.ceil((endsAt-serverNow())/1000));
+    const mm=String(Math.floor(remaining/60)).padStart(2,"0");
+    const ss=String(remaining%60).padStart(2,"0");
+    el.textContent=mm+":"+ss;
+    if(remaining<=0){
+      clearInterval(timerInterval);
+      if(role==="teacher"){
+        roomRef.update({roundActive:false,status:"ended"});
+        document.getElementById("galleryStatus").textContent="Time is up! Hands up!";
+      }else finishStudentDrawing();
+    }
+  }
+  tick();
+  timerInterval=setInterval(tick,250);
+}
+
+/* STUDENT CANVAS */
+function setupCanvas(){
+  canvas=document.getElementById("drawCanvas");
+  ctx=canvas.getContext("2d");
+  resizeCanvas();
+  canvas.addEventListener("pointerdown",startStroke);
+  canvas.addEventListener("pointermove",moveStroke);
+  canvas.addEventListener("pointerup",endStroke);
+  canvas.addEventListener("pointercancel",endStroke);
+  canvas.addEventListener("pointerleave",endStroke);
+}
+function resizeCanvas(){
+  if(!canvas)return;
+  const rect=canvas.getBoundingClientRect();
+  const old=document.createElement("canvas");
+  old.width=canvas.width||1;old.height=canvas.height||1;
+  if(canvas.width&&canvas.height)old.getContext("2d").drawImage(canvas,0,0);
+  canvas.width=Math.max(1,Math.round(rect.width*devicePixelRatio));
+  canvas.height=Math.max(1,Math.round(rect.height*devicePixelRatio));
+  ctx=canvas.getContext("2d");
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.fillStyle="white";ctx.fillRect(0,0,rect.width,rect.height);
+  if(old.width>1)ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,rect.height);
+}
+window.addEventListener("resize",()=>{if(role==="student")resizeCanvas()});
+
+function canvasPoint(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+function saveUndo(){
+  if(!canvas)return;
+  try{undoStack.push(canvas.toDataURL("image/jpeg",.65));if(undoStack.length>15)undoStack.shift()}catch(e){}
+}
+function startStroke(e){
+  if(!drawingActive||roundEnded||submitted)return;
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+  saveUndo();
+  drawing=true;
+  const p=canvasPoint(e);lastX=p.x;lastY=p.y;
+  ctx.beginPath();ctx.moveTo(lastX,lastY);
+}
+function moveStroke(e){
+  if(!drawing)return;
+  e.preventDefault();
+  const p=canvasPoint(e);
+  ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.lineWidth=Number(document.getElementById("brushSize").value)||6;
+  ctx.strokeStyle=erasing?"white":currentColor;
+  ctx.lineTo(p.x,p.y);ctx.stroke();
+  lastX=p.x;lastY=p.y;
+}
+function endStroke(){drawing=false}
+function setColor(c){currentColor=c;erasing=false}
+function setEraser(){erasing=true}
+function undoDraw(){
+  if(!undoStack.length||!ctx)return;
+  const img=new Image();
+  img.onload=()=>{
+    const r=canvas.getBoundingClientRect();
+    ctx.clearRect(0,0,r.width,r.height);
+    ctx.drawImage(img,0,0,r.width,r.height);
+  };
+  img.src=undoStack.pop();
+}
+function clearDrawing(){
+  if(!canvas||!drawingActive||submitted)return;
+  if(!confirm("Clear your drawing?"))return;
+  saveUndo();
+  const r=canvas.getBoundingClientRect();
+  ctx.fillStyle="white";ctx.fillRect(0,0,r.width,r.height);
+}
+
+/* SUBMIT DRAWING */
+async function finishStudentDrawing(){
+  if(role!=="student"||submitted)return;
+  submitted=true;roundEnded=true;drawingActive=false;
+  document.getElementById("handsOverlay").classList.remove("hidden");
+  document.getElementById("studentStatus").textContent="🙌 HANDS UP!";
+  document.getElementById("submitStatus").textContent="Sending your drawing...";
+  clearInterval(timerInterval);
+  try{
+    const dataUrl=canvas.toDataURL("image/jpeg",.65);
+    await roomRef.child("drawings/"+myId).set({
+      name:myName,
+      image:dataUrl,
+      submittedAt:firebase.database.ServerValue.TIMESTAMP
+    });
+    document.getElementById("submitStatus").textContent="✅ Drawing submitted! Great job!";
+  }catch(e){
+    document.getElementById("submitStatus").textContent="Could not submit. Please tell your teacher.";
+  }
+}
+
+/* GALLERY */
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderGallery(drawings,showImages,targetId){
+  const target=document.getElementById(targetId);
+  if(!target)return;
+  const entries=Object.values(drawings||{});
+  if(!entries.length){
+    target.innerHTML="";
+    if(targetId==="gallery")document.getElementById("galleryStatus").textContent="No drawings submitted yet.";
+    return;
+  }
+  target.innerHTML=entries.map((d,i)=>`
+    <div class="gallery-card">
+      ${showImages&&d.image?`<img src="${d.image}" alt="Drawing by ${escapeHTML(d.name||"Student")}">`:
+      `<div style="height:150px;display:grid;place-items:center;background:#f1f5f9;border-radius:9px;font-size:40px">🔒</div>`}
+      <strong>${escapeHTML(d.name||"Student "+(i+1))}</strong>
+    </div>`).join("");
+  if(targetId==="gallery"){
+    document.getElementById("galleryStatus").textContent=
+      entries.length+" drawing(s) submitted.";
+  }
+}
+function loadGallery(){
+  if(!roomRef)return;
+  roomRef.child("drawings").once("value").then(s=>{
+    galleryData=s.val()||{};
+    renderGallery(galleryData,revealed,"gallery");
+  });
+}
+function toggleReveal(){
+  if(!roomRef)return;
+  roomRef.child("revealed").once("value").then(s=>{
+    const next=!s.val();
+    roomRef.update({revealed:next});
+    revealed=next;
+    renderGallery(galleryData,next,"gallery");
+  });
+}
+function openFullscreenGallery(){
+  if(!roomRef)return;
+  roomRef.child("drawings").once("value").then(s=>{
+    galleryData=s.val()||{};
+    renderGallery(galleryData,true,"fullGallery");
+    document.getElementById("fullscreenGallery").classList.remove("hidden");
+  });
+}
+function closeFullscreenGallery(){
+  document.getElementById("fullscreenGallery").classList.add("hidden");
+}
+function clearRound(){
+  if(!roomRef)return;
+  if(!confirm("Clear all drawings and prepare for the next round?"))return;
+  roomRef.update({
+    drawings:{},revealed:false,roundActive:false,status:"waiting",endsAt:0
+  });
+  galleryData={};revealed=false;roundEnded=false;submitted=false;
+  document.getElementById("gallery").innerHTML="";
+  document.getElementById("galleryStatus").textContent="Ready for the next round!";
+  document.getElementById("teacherTimer").textContent="00:00";
+}
+
+/* Stop accidental page scrolling while drawing on iPads */
+document.addEventListener("touchmove",e=>{
+  if(e.target===canvas)e.preventDefault();
+},{passive:false});
+
+document.getElementById("minutes").addEventListener("input",previewTimer);
+document.getElementById("seconds").addEventListener("input",previewTimer);
+function previewTimer(){
+  const total=getDuration();
+  document.getElementById("teacherTimer").textContent=
+    String(Math.floor(total/60)).padStart(2,"0")+":"+
+    String(total%60).padStart(2,"0");
+}
+</script>
+</body>
+</html>
