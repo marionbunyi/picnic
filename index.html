@@ -26,7 +26,7 @@ canvas{display:block;width:100%;background:#fffefb;border:3px dashed #bfd1de;bor
 html,body{min-height:100%}body{background:linear-gradient(160deg,#fff0b8 0%,#d9f7e7 48%,#d8edff 100%);background-attachment:fixed}
 header h1{font-size:clamp(32px,6vw,58px);letter-spacing:1px}
 main{max-width:1250px;min-height:calc(100vh - 125px);display:flex;flex-direction:column;justify-content:center}
-.homeHero{position:relative;min-height:calc(100vh - 155px);width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;padding:clamp(24px,5vw,70px);border:7px solid #fff;border-radius:34px;background:linear-gradient(180deg,#c9f1ff 0%,#e6ffd9 58%,#fff0bd 58%,#fff0bd 100%);box-shadow:0 12px 35px #37634d26}
+.homeHero{position:relative;min-height:calc(100vh - 155px);width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;padding:clamp(24px,5vw,70px);border:7px solid #fff;border-radius:34px;background:linear-gradient(180deg,#ffffff40,#ffffff55),url("https://raw.githubusercontent.com/marionbunyi/picnic/main/picnic%20background.jpg") center/cover no-repeat;box-shadow:0 12px 35px #37634d26}
 .homeHero h2{font-size:clamp(38px,8vw,84px);line-height:1.05;color:#08774b;text-shadow:0 4px white,2px 5px #b4e6c5;margin:10px 0}
 .homeHero p{font-size:clamp(19px,3vw,30px);font-weight:850;color:#476a56;margin:8px 0 26px}
 .basketEmoji{font-size:clamp(58px,10vw,110px);filter:drop-shadow(0 8px 4px #0002);margin:8px}
@@ -40,6 +40,19 @@ main{max-width:1250px;min-height:calc(100vh - 125px);display:flex;flex-direction
 .studentTimer{font-size:clamp(20px,3vw,28px);font-weight:950;color:#08774b;text-align:center;font-variant-numeric:tabular-nums}
 .timerExpired{color:#d33!important}
 @media(max-width:600px){main{min-height:calc(100vh - 100px)}.homeHero{min-height:calc(100vh - 120px);padding:20px 12px}.homeChoices{gap:14px}.homeChoices button{width:100%}.musicToggle{top:6px;right:6px;font-size:11px;padding:8px 10px}header{padding-top:52px}}
+
+/* Homepage photo and picture role buttons */
+.homeHero{background-size:cover!important;background-position:center!important}
+.homeHero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff30,#fff8d966);pointer-events:none}
+.homeHero>*{position:relative;z-index:1}
+.homeChoices .homeRole{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:230px;min-height:250px;padding:14px 22px;border:4px solid #fff;box-shadow:0 7px 0 #0002,0 10px 24px #0002}
+.homeRole img{width:100%;height:175px;object-fit:contain;display:block;filter:drop-shadow(0 4px 3px #0002)}
+.homeRole span{font-size:clamp(20px,3vw,28px);font-weight:950;letter-spacing:1px}
+.teacherRole{background:#8fdaa5!important;color:#155b35!important;box-shadow:0 4px 0 #4b9b68!important}
+.studentRole{background:#8bd4ff!important;color:#174e78!important;box-shadow:0 4px 0 #4e9cc7!important}
+.colorTools{padding:5px 0}
+.colorDot{cursor:pointer}
+@media(max-width:600px){.homeChoices .homeRole{width:100%;min-height:190px}.homeRole img{height:125px}}
 </style></head><body>
 <header><h1>🧺 LET'S HAVE A PICNIC!</h1><p>☀️ ✍️ Write it • 🎨 Draw it • 📩 Submit it</p></header>
 <button id="musicToggle" class="musicToggle" onclick="toggleMusic()">🎵 MUSIC: OFF</button>
@@ -48,7 +61,10 @@ main{max-width:1250px;min-height:calc(100vh - 125px);display:flex;flex-direction
  <div class="heroDecor" aria-hidden="true">🌳　☀️　🦋　🌼</div>
  <div class="basketEmoji" aria-hidden="true">🧺🍉🍓🥪</div>
  <h2>LET'S HAVE A PICNIC!</h2><p>Ready to write, draw, and play?</p>
- <div class="homeChoices"><button onclick="show('teacherSetup')">👩‍🏫 TEACHER</button><button class="yellow" onclick="show('studentJoin')">✏️ STUDENT</button></div>
+ <div class="homeChoices">
+  <button class="homeRole teacherRole" onclick="show('teacherSetup')"><img src="https://raw.githubusercontent.com/marionbunyi/picnic/main/teacher.png" alt="Teacher"><span>TEACHER</span></button>
+  <button class="homeRole studentRole" onclick="show('studentJoin')"><img src="https://raw.githubusercontent.com/marionbunyi/picnic/main/student.png" alt="Student"><span>STUDENT</span></button>
+ </div>
  <div class="heroDecor bottomDecor" aria-hidden="true">🌷　🍀　🌻　🧃</div>
 </section>
 <section id="teacherSetup" class="card hidden"><h2>👩‍🏫 Teacher Room</h2><p>Create your class game room to get a joining code.</p><button onclick="createRoom()">🎲 CREATE GAME ROOM</button><div id="roomCreated" class="hidden">
@@ -63,7 +79,7 @@ main{max-width:1250px;min-height:calc(100vh - 125px);display:flex;flex-direction
 <section id="studentJoin" class="card hidden"><h2>✏️ Join the class game</h2><label>Your name</label><input id="studentName" maxlength="30" placeholder="Type your name"><label>Game code</label><input id="joinCode" maxlength="8" placeholder="Enter code" autocapitalize="characters"><div class="toolbar"><button onclick="joinRoom()">JOIN GAME</button><button class="secondary" onclick="show('home')">BACK</button></div><div id="joinMessage" class="status"></div></section>
 <section id="studentGame" class="card hidden"><div class="row"><div><span class="pill" id="studentRound">⏳ Waiting</span></div><div class="studentTimer" id="studentTimer">⏱️ --:--</div><div style="text-align:right"><span class="pill" id="studentConnection">Connected</span></div></div><div id="waiting" class="center"><h2>You're in! 🎉</h2><p>Wait for your teacher to start the round.</p></div><div id="task" class="hidden"><div class="headline center">Write your answer in the blank!</div><div class="sentenceLine"><span>I will bring</span><canvas id="writeCanvas" class="writeBlank" width="850" height="200" aria-label="Write answer in the sentence blank"></canvas><span>.</span></div><p class="hint center">✍️ Write your answer above with your finger or stylus.</p><label>🎨 Draw the same item here:</label>
 <div class="drawingTools" aria-label="Drawing controls">
-  <div class="colorTools"><span class="toolLabel">Color</span>
+  <div class="colorTools"><span class="toolLabel">Choose a color</span>
     <button type="button" class="colorDot selected" data-color="#222222" aria-label="Black" style="background:#222222" onclick="chooseColor(this)"></button>
     <button type="button" class="colorDot" data-color="#e53935" aria-label="Red" style="background:#e53935" onclick="chooseColor(this)"></button>
     <button type="button" class="colorDot" data-color="#ff9800" aria-label="Orange" style="background:#ff9800" onclick="chooseColor(this)"></button>
@@ -75,7 +91,7 @@ main{max-width:1250px;min-height:calc(100vh - 125px);display:flex;flex-direction
   </div>
   <div class="brushTools"><label for="brushSize">Brush size</label><input id="brushSize" type="range" min="3" max="28" value="14" oninput="setBrushSize(this.value)"><span id="brushSizeLabel">14</span><button type="button" class="secondary eraseBtn" onclick="toggleEraser()" id="eraserButton">🧽 Eraser</button></div>
 </div>
-<canvas id="drawCanvas" class="drawCanvas" width="1000" height="500" aria-label="Drawing area"></canvas><div class="toolbar"><button class="secondary" onclick="clearCanvas('writeCanvas')">CLEAR WRITING</button><button class="secondary" onclick="clearCanvas('drawCanvas')">CLEAR DRAWING</button><button id="submitBtn" onclick="submitWork()">📩 SUBMIT</button></div><p id="studentMessage" class="status center"></p></div><div id="submittedWait" class="hidden center"><h2>🎉 Submitted!</h2><p>Great job! Wait for your teacher.</p></div></section>
+<canvas id="drawCanvas" class="drawCanvas" width="1000" height="500" aria-label="Drawing area"></canvas><div class="toolbar"><button id="submitBtn" onclick="submitWork()">📩 SUBMIT</button></div><p id="studentMessage" class="status center"></p></div><div id="submittedWait" class="hidden center"><h2>🎉 Submitted!</h2><p>Great job! Wait for your teacher.</p></div></section>
 </main>
 <section id="resultsFull" class="resultsFull hidden" aria-label="Full screen student results"><div class="resultsHead"><div><h2>🧺 LET'S HAVE A PICNIC! — CLASS RESULTS</h2><div id="resultsSummary">Student submissions</div></div><button class="closeResults" onclick="toggleReveal()">✕ CLOSE RESULTS</button></div><div id="resultsGrid" class="resultsGrid"></div></section>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -116,9 +132,9 @@ async function joinRoom(){const name=document.getElementById('studentName').valu
 function renderStudent(){const d=roomData||{},round=Number(d.round||0),active=!!d.active;document.getElementById('studentConnection').textContent='🟢 Connected';document.getElementById('studentRound').textContent=round?'Round '+round:'Waiting for teacher';const wait=document.getElementById('waiting'),task=document.getElementById('task'),done=document.getElementById('submittedWait');if(!active||round===0){wait.classList.remove('hidden');task.classList.add('hidden');done.classList.add('hidden');return}wait.classList.add('hidden');const sub=(d.submissions||{})[studentId];if(sub&&Number(sub.round)===round){task.classList.add('hidden');done.classList.remove('hidden');return}done.classList.add('hidden');task.classList.remove('hidden');if(submittedRound!==round){submittedRound=round;document.getElementById('studentMessage').textContent='';clearCanvas('writeCanvas');clearCanvas('drawCanvas')}document.getElementById('submitBtn').disabled=false;document.getElementById('studentMessage').textContent='Please write and draw before submitting.'}
 const writeCanvas=document.getElementById('writeCanvas'),drawCanvas=document.getElementById('drawCanvas'),canvasMap={writeCanvas,drawCanvas},ctxMap={writeCanvas:writeCanvas.getContext('2d'),drawCanvas:drawCanvas.getContext('2d')};let currentColor='#222222',currentBrush=14,eraserOn=false;Object.values(ctxMap).forEach(c=>{c.lineWidth=currentBrush;c.lineCap='round';c.lineJoin='round';c.strokeStyle=currentColor});function point(e,c){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}
 Object.entries(canvasMap).forEach(([id,c])=>{c.addEventListener('pointerdown',e=>{if(document.getElementById('task').classList.contains('hidden'))return;activeCanvas=id;c.setPointerCapture(e.pointerId);const p=point(e,c);ctxMap[id].beginPath();ctxMap[id].moveTo(p.x,p.y);ctxMap[id].lineTo(p.x+0.01,p.y+0.01);ctxMap[id].stroke();if(id==='writeCanvas')hasWriting=true;else hasDrawing=true});c.addEventListener('pointermove',e=>{if(activeCanvas!==id)return;const p=point(e,c);ctxMap[id].lineTo(p.x,p.y);ctxMap[id].stroke();if(id==='writeCanvas')hasWriting=true;else hasDrawing=true});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>c.addEventListener(ev,()=>{if(activeCanvas===id)activeCanvas=null}))});
-function chooseColor(btn){currentColor=btn.dataset.color;eraserOn=false;ctxMap.drawCanvas.strokeStyle=currentColor;ctxMap.drawCanvas.globalCompositeOperation='source-over';document.querySelectorAll('.colorDot').forEach(b=>b.classList.toggle('selected',b===btn));document.getElementById('eraserButton').classList.remove('active');}
-function setBrushSize(v){currentBrush=Number(v)||14;ctxMap.drawCanvas.lineWidth=currentBrush;document.getElementById('brushSizeLabel').textContent=String(currentBrush)}
-function toggleEraser(){eraserOn=!eraserOn;ctxMap.drawCanvas.globalCompositeOperation=eraserOn?'destination-out':'source-over';if(!eraserOn)ctxMap.drawCanvas.strokeStyle=currentColor;document.getElementById('eraserButton').classList.toggle('active',eraserOn)}
+function chooseColor(btn){currentColor=btn.dataset.color;eraserOn=false;Object.values(ctxMap).forEach(ctx=>{ctx.strokeStyle=currentColor;ctx.globalCompositeOperation='source-over'});document.querySelectorAll('.colorDot').forEach(b=>b.classList.toggle('selected',b===btn));document.getElementById('eraserButton').classList.remove('active');}
+function setBrushSize(v){currentBrush=Number(v)||14;Object.values(ctxMap).forEach(ctx=>ctx.lineWidth=currentBrush);document.getElementById('brushSizeLabel').textContent=String(currentBrush)}
+function toggleEraser(){eraserOn=!eraserOn;Object.values(ctxMap).forEach(ctx=>{ctx.globalCompositeOperation=eraserOn?'destination-out':'source-over';if(!eraserOn)ctx.strokeStyle=currentColor});document.getElementById('eraserButton').classList.toggle('active',eraserOn)}
 function clearCanvas(id){const c=canvasMap[id];ctxMap[id].clearRect(0,0,c.width,c.height);if(id==='writeCanvas')hasWriting=false;else hasDrawing=false}
 // Composite transparent canvas strokes onto white before exporting, preventing black backgrounds on teacher view.
 function exportWhiteCanvas(canvas, quality=0.82){const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;const tctx=temp.getContext('2d');tctx.fillStyle='#ffffff';tctx.fillRect(0,0,temp.width,temp.height);tctx.drawImage(canvas,0,0);return temp.toDataURL('image/jpeg',quality)}
