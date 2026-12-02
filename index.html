@@ -1,143 +1,1427 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Let's Have a Picnic! — Write & Draw</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Let's Have a Picnic!</title>
+
 <style>
-:root{--ink:#26334b;--green:#14965f;--green2:#08774b;--yellow:#ffd45c;--pink:#ff9eb8;--blue:#86d8ff;--cream:#fffaf0}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:linear-gradient(145deg,#fff4c9,#d9f7ed 50%,#dceeff);min-height:100vh}
-header{text-align:center;padding:22px 12px 8px}h1{font-size:clamp(28px,6vw,48px);margin:0;color:#08774b;text-shadow:0 2px #fff}header p{margin:6px 0;font-weight:700;color:#52716a}
-main{max-width:1050px;margin:auto;padding:12px}.card{background:#ffffffed;border:3px solid white;border-radius:24px;padding:clamp(14px,3vw,24px);margin:14px 0;box-shadow:0 8px 25px #37634d1a}.center{text-align:center}.hidden{display:none!important}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.toolbar button{flex:1;min-width:150px}
-button{border:0;border-radius:16px;padding:14px 18px;background:var(--green);color:white;font-size:17px;font-weight:850;cursor:pointer;box-shadow:0 4px 0 #09683f;transition:transform .08s}button:active{transform:translateY(3px);box-shadow:0 1px 0 #09683f}button.secondary{background:#eaf2f8;color:#34465c;box-shadow:0 4px 0 #c5d5e4}button.yellow{background:#ffbd35;color:#533900;box-shadow:0 4px 0 #df9d17}button.pink{background:#f47da0;box-shadow:0 4px 0 #c8597b}button:disabled{opacity:.5;cursor:not-allowed}
-input{width:100%;font-size:18px;padding:13px;border:2px solid #d8e5ee;border-radius:14px;margin:5px 0 12px}label{display:block;font-weight:850;margin:10px 0 5px}.headline{font-size:clamp(24px,5vw,40px);font-weight:900;margin:10px 0 16px}.pill{display:inline-block;padding:9px 14px;border-radius:999px;background:#e6f8ee;color:#08774b;font-weight:900}.status{font-weight:800;margin:10px 0;color:#47715c}.hint{color:#718095;font-size:14px}
-.sentenceLine{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:5px;font-size:clamp(22px,5vw,38px);font-weight:900;line-height:1.4}.writeBlank{width:min(48vw,430px);height:100px;max-width:100%;border-bottom:4px dashed #f3b52b;border-radius:10px 10px 0 0;background:#fffef6;touch-action:none;display:block}
-canvas{display:block;width:100%;background:#fffefb;border:3px dashed #bfd1de;border-radius:17px;touch-action:none}.writeBlank{border:0;border-bottom:4px dashed #f3b52b}.drawCanvas{height:340px;cursor:crosshair;box-shadow:inset 0 0 0 1px #f0f5f8}
-.drawingTools{display:flex;flex-direction:column;gap:12px;padding:12px;margin:8px 0;background:#f4fbff;border:2px solid #dcecf5;border-radius:16px}
-.colorTools,.brushTools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.toolLabel,.brushTools label{font-weight:900;margin:0 4px 0 0}.colorDot{width:34px;height:34px;min-width:34px;padding:0;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #d0dce5;flex:0 0 auto}.colorDot.selected{box-shadow:0 0 0 3px #1f2e42}.brushTools input[type=range]{width:min(260px,55vw);margin:0;flex:0 1 auto}.eraseBtn{min-width:140px}.eraseBtn.active{background:#c7d4df;color:#26334b;box-shadow:inset 0 2px 5px #8194a5}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{flex:1;min-width:125px}
-#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.submission{background:#fff;border:2px solid #dcecf3;border-radius:18px;padding:12px;overflow:hidden}.submission h3{margin:3px 0 8px}.submission img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;border-radius:10px;border:1px solid #e2eaf0;background:white}.subLabel{font-size:13px;color:#617488;font-weight:800;margin:10px 0 5px}.toplist{display:flex;gap:8px;flex-wrap:wrap}.topitem{background:#fff1c8;border-radius:12px;padding:10px 14px;font-weight:800}.dashboardSection{background:#f6fbff;border-radius:18px;padding:14px;margin-top:16px}
-/* Full-screen results board: 24 participants in a 6 x 4 overview */
-.resultsFull{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#fff4c9,#d9f7ed 50%,#dceeff);padding:12px;display:flex;flex-direction:column;gap:9px;overflow:hidden}.resultsFull.hidden{display:none!important}
-.resultsHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex:0 0 auto;background:#ffffffed;border:2px solid white;border-radius:15px;padding:8px 14px;box-shadow:0 5px 15px #37634d1a}.resultsHead h2{font-size:clamp(18px,2vw,28px);margin:0;color:#08774b}.resultsHead #resultsSummary{font-size:13px;font-weight:800;color:#607084;margin-top:3px}.closeResults{padding:10px 16px;font-size:15px;white-space:nowrap;background:#f47da0;box-shadow:0 3px 0 #c8597b}
-.resultsGrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;overflow:auto}.resultCard{min-width:0;min-height:0;background:white;border:2px solid #dcecf3;border-radius:12px;padding:7px;display:flex;flex-direction:column;overflow:hidden}.resultCard h3{font-size:clamp(11px,1vw,15px);line-height:1.1;margin:0 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.resultImages{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:5px}.resultImages figure{min-width:0;min-height:0;margin:0;display:flex;flex-direction:column;gap:2px}.resultImages figcaption{text-align:center;font-size:clamp(8px,.65vw,11px);font-weight:800;color:#6a7c8d}.resultImages img{width:100%;height:100%;min-height:0;object-fit:contain;border:1px solid #e2eaf0;border-radius:6px;background:white}
-@media(max-width:1000px){.resultsGrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}}@media(max-width:600px){.resultsGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}.resultsFull{overflow:auto}.resultCard{min-height:165px}.resultsHead{align-items:flex-start}}
-@media(max-width:600px){main{padding:8px}.card{padding:14px}.drawCanvas{height:300px}.writeBlank{height:85px;width:70vw}}
+:root {
+  --ink:#26334b;
+  --green:#14965f;
+  --green2:#08774b;
+  --yellow:#ffd45c;
+}
+*{box-sizing:border-box}
 
-/* Full-screen picnic homepage, music control, and synchronized class timer */
-html,body{min-height:100%}body{background:linear-gradient(160deg,#fff0b8 0%,#d9f7e7 48%,#d8edff 100%);background-attachment:fixed}
-header h1{font-size:clamp(32px,6vw,58px);letter-spacing:1px}
-main{max-width:1250px;min-height:calc(100vh - 125px);display:flex;flex-direction:column;justify-content:center}
-.homeHero{position:relative;min-height:calc(100vh - 155px);width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;padding:clamp(24px,5vw,70px);border:7px solid #fff;border-radius:34px;background:linear-gradient(180deg,#ffffff40,#ffffff55),url("https://raw.githubusercontent.com/marionbunyi/picnic/main/picnic%20background.jpg") center/cover no-repeat;box-shadow:0 12px 35px #37634d26}
-.homeHero h2{font-size:clamp(38px,8vw,84px);line-height:1.05;color:#08774b;text-shadow:0 4px white,2px 5px #b4e6c5;margin:10px 0}
-.homeHero p{font-size:clamp(19px,3vw,30px);font-weight:850;color:#476a56;margin:8px 0 26px}
-.basketEmoji{font-size:clamp(58px,10vw,110px);filter:drop-shadow(0 8px 4px #0002);margin:8px}
-.heroDecor{font-size:clamp(22px,4vw,40px);letter-spacing:4px}.bottomDecor{margin-top:36px}
-.homeChoices{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;width:min(650px,100%)}
-.homeChoices button{font-size:clamp(20px,3vw,28px);padding:20px 34px;min-width:220px;border-radius:22px}
-.musicToggle{position:fixed;right:16px;top:14px;z-index:10001;border-radius:999px;padding:10px 16px;font-size:14px;background:#fff;color:#08774b;border:2px solid #b9e8ce;box-shadow:0 3px 0 #9acdb0}
-.timerPanel{background:#fff8df;border:2px solid #f4d77e;border-radius:18px;padding:14px;margin:14px 0;text-align:center}
-.timerPanel h3{margin:0 0 8px;color:#875b00}.timerInputs{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.timerInputs label{min-width:110px}.timerInputs input{display:block;width:110px;text-align:center;margin:5px auto}
-.timerReadout{font-size:clamp(32px,5vw,48px);font-weight:950;color:#08774b;font-variant-numeric:tabular-nums}
-.studentTimer{font-size:clamp(20px,3vw,28px);font-weight:950;color:#08774b;text-align:center;font-variant-numeric:tabular-nums}
+html,body{
+  margin:0;
+  min-height:100%;
+  font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+  color:var(--ink);
+}
+
+body{
+  min-height:100vh;
+  background:
+    linear-gradient(#ffffff30,#ffffff30),
+    url("https://raw.githubusercontent.com/marionbunyi/picnic/main/picnic%20background.jpg")
+    center center/cover fixed no-repeat;
+}
+
+header{
+  display:none;
+}
+
+main{
+  max-width:1250px;
+  min-height:100vh;
+  margin:auto;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.card{
+  background:#ffffffed;
+  border:3px solid white;
+  border-radius:24px;
+  padding:clamp(14px,3vw,24px);
+  margin:14px 0;
+  box-shadow:0 8px 25px #37634d25;
+}
+
+.center{text-align:center}
+.hidden{display:none!important}
+
+button{
+  border:0;
+  border-radius:16px;
+  padding:14px 18px;
+  background:var(--green);
+  color:white;
+  font-size:17px;
+  font-weight:850;
+  cursor:pointer;
+  box-shadow:0 4px 0 #09683f;
+}
+
+button:active{transform:translateY(3px)}
+button.secondary{
+  background:#eaf2f8;
+  color:#34465c;
+  box-shadow:0 4px 0 #c5d5e4;
+}
+button.yellow{
+  background:#ffbd35;
+  color:#533900;
+  box-shadow:0 4px 0 #df9d17;
+}
+button.pink{
+  background:#f47da0;
+  box-shadow:0 4px 0 #c8597b;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+input{
+  width:100%;
+  font-size:18px;
+  padding:13px;
+  border:2px solid #d8e5ee;
+  border-radius:14px;
+  margin:5px 0 12px;
+}
+
+label{
+  display:block;
+  font-weight:850;
+  margin:10px 0 5px;
+}
+
+.row{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.row>*{flex:1}
+
+.toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:12px 0;
+}
+.toolbar button{flex:1;min-width:140px}
+
+.pill{
+  display:inline-block;
+  padding:9px 14px;
+  border-radius:999px;
+  background:#e6f8ee;
+  color:#08774b;
+  font-weight:900;
+}
+
+.status{font-weight:800;margin:10px 0;color:#47715c}
+.hint{color:#718095;font-size:14px}
+
+.headline{
+  font-size:clamp(24px,5vw,40px);
+  font-weight:900;
+  margin:10px 0 16px;
+}
+
+.sentenceLine{
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:5px;
+  font-size:clamp(22px,5vw,38px);
+  font-weight:900;
+  line-height:1.4;
+}
+
+canvas{
+  display:block;
+  width:100%;
+  background:#fffefb;
+  border:3px dashed #bfd1de;
+  border-radius:17px;
+  touch-action:none;
+}
+
+.writeBlank{
+  width:min(48vw,430px);
+  height:100px;
+  max-width:100%;
+  border:0;
+  border-bottom:4px dashed #f3b52b;
+  border-radius:10px 10px 0 0;
+  touch-action:none;
+  display:block;
+}
+
+.drawCanvas{
+  height:340px;
+  cursor:crosshair;
+  box-shadow:inset 0 0 0 1px #f0f5f8;
+}
+
+.drawingTools{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:12px;
+  margin:8px 0;
+  background:#f4fbff;
+  border:2px solid #dcecf5;
+  border-radius:16px;
+}
+
+.colorTools,.brushTools{
+  display:flex;
+  gap:9px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+.toolLabel,.brushTools label{
+  font-weight:900;
+  margin:0 4px 0 0;
+}
+
+.colorDot{
+  width:34px;
+  height:34px;
+  min-width:34px;
+  padding:0;
+  border:3px solid white;
+  border-radius:50%;
+  box-shadow:0 0 0 2px #d0dce5;
+  flex:0 0 auto;
+}
+
+.colorDot.selected{
+  box-shadow:0 0 0 3px #1f2e42;
+}
+
+.brushTools input[type=range]{
+  width:min(260px,55vw);
+  margin:0;
+  flex:0 1 auto;
+}
+
+.eraseBtn{
+  min-width:145px;
+}
+
+.eraseBtn.active{
+  background:#c7d4df;
+  color:#26334b;
+  box-shadow:inset 0 2px 5px #8194a5;
+}
+
+#gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:14px;
+}
+
+.submission{
+  background:#fff;
+  border:2px solid #dcecf3;
+  border-radius:18px;
+  padding:12px;
+  overflow:hidden;
+}
+
+.submission h3{margin:3px 0 8px}
+.submission img{
+  display:block;
+  width:100%;
+  max-height:300px;
+  object-fit:contain;
+  border-radius:10px;
+  border:1px solid #e2eaf0;
+  background:white;
+}
+
+.subLabel{
+  font-size:13px;
+  color:#617488;
+  font-weight:800;
+  margin:10px 0 5px;
+}
+
+.toplist{display:flex;gap:8px;flex-wrap:wrap}
+.topitem{
+  background:#fff1c8;
+  border-radius:12px;
+  padding:10px 14px;
+  font-weight:800;
+}
+
+.dashboardSection{
+  background:#f6fbff;
+  border-radius:18px;
+  padding:14px;
+  margin-top:16px;
+}
+
+/* HOMEPAGE */
+
+.homeHero{
+  min-height:calc(100vh - 32px);
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:30px 20px;
+  text-align:center;
+  background:#ffffff35;
+  border:5px solid #ffffffd9;
+  border-radius:30px;
+  box-shadow:0 12px 35px #37634d26;
+  backdrop-filter:blur(2px);
+}
+
+.homeHero h2{
+  font-size:clamp(38px,7vw,76px);
+  line-height:1.05;
+  color:#08774b;
+  text-shadow:0 3px white;
+  margin:15px 0 30px;
+}
+
+.homePictures{
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  gap:clamp(20px,6vw,80px);
+  width:100%;
+  margin:15px 0 30px;
+}
+
+.homePerson{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+}
+
+.homePerson img{
+  width:clamp(125px,20vw,230px);
+  height:clamp(150px,25vw,270px);
+  object-fit:contain;
+  filter:drop-shadow(0 8px 5px #0003);
+}
+
+.homePerson span{
+  font-size:clamp(19px,3vw,27px);
+  font-weight:950;
+  color:#08774b;
+  background:white;
+  padding:9px 25px;
+  border-radius:30px;
+  box-shadow:0 4px 10px #0002;
+}
+
+.homeChoices{
+  display:flex;
+  justify-content:center;
+  gap:22px;
+  flex-wrap:wrap;
+  width:min(650px,100%);
+}
+
+.homeChoices button{
+  font-size:clamp(20px,3vw,28px);
+  padding:20px 34px;
+  min-width:220px;
+  border-radius:22px;
+}
+
+.musicToggle{
+  position:fixed;
+  right:16px;
+  top:14px;
+  z-index:10001;
+  border-radius:999px;
+  padding:10px 16px;
+  font-size:14px;
+  background:white;
+  color:#08774b;
+  border:2px solid #b9e8ce;
+  box-shadow:0 3px 0 #9acdb0;
+}
+
+/* TIMER */
+
+.timerPanel{
+  background:#fff8df;
+  border:2px solid #f4d77e;
+  border-radius:18px;
+  padding:18px;
+  margin:14px 0;
+  text-align:center;
+}
+
+.timerPanel h3{margin:0 0 8px;color:#875b00}
+.timerInputs{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.timerInputs label{min-width:110px}
+.timerInputs input{
+  display:block;
+  width:110px;
+  text-align:center;
+  margin:5px auto;
+}
+
+.timerReadout{
+  font-size:clamp(52px,8vw,76px);
+  font-weight:950;
+  color:#08774b;
+  font-variant-numeric:tabular-nums;
+}
+
+.studentTimer{
+  font-size:clamp(20px,3vw,28px);
+  font-weight:950;
+  color:#08774b;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+
 .timerExpired{color:#d33!important}
-@media(max-width:600px){main{min-height:calc(100vh - 100px)}.homeHero{min-height:calc(100vh - 120px);padding:20px 12px}.homeChoices{gap:14px}.homeChoices button{width:100%}.musicToggle{top:6px;right:6px;font-size:11px;padding:8px 10px}header{padding-top:52px}}
 
-/* Homepage photo and picture role buttons */
-.homeHero{background-size:cover!important;background-position:center!important}
-.homeHero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff30,#fff8d966);pointer-events:none}
-.homeHero>*{position:relative;z-index:1}
-.homeChoices .homeRole{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:230px;min-height:250px;padding:14px 22px;border:4px solid #fff;box-shadow:0 7px 0 #0002,0 10px 24px #0002}
-.homeRole img{width:100%;height:175px;object-fit:contain;display:block;filter:drop-shadow(0 4px 3px #0002)}
-.homeRole span{font-size:clamp(20px,3vw,28px);font-weight:950;letter-spacing:1px}
-.teacherRole{background:#8fdaa5!important;color:#155b35!important;box-shadow:0 4px 0 #4b9b68!important}
-.studentRole{background:#8bd4ff!important;color:#174e78!important;box-shadow:0 4px 0 #4e9cc7!important}
-.colorTools{padding:5px 0}
-.colorDot{cursor:pointer}
-@media(max-width:600px){.homeChoices .homeRole{width:100%;min-height:190px}.homeRole img{height:125px}}
-</style></head><body>
-<header><h1>🧺 LET'S HAVE A PICNIC!</h1><p>☀️ ✍️ Write it • 🎨 Draw it • 📩 Submit it</p></header>
-<button id="musicToggle" class="musicToggle" onclick="toggleMusic()">🎵 MUSIC: OFF</button>
+/* FULL SCREEN RESULTS */
+
+.resultsFull{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:linear-gradient(135deg,#fff4c9,#d9f7ed 50%,#dceeff);
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  overflow:hidden;
+}
+
+.resultsFull.hidden{display:none!important}
+
+.resultsHead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  background:#ffffffed;
+  border:2px solid white;
+  border-radius:15px;
+  padding:8px 14px;
+}
+
+.resultsHead h2{
+  font-size:clamp(18px,2vw,28px);
+  margin:0;
+  color:#08774b;
+}
+
+.resultsHead #resultsSummary{
+  font-size:13px;
+  font-weight:800;
+  color:#607084;
+  margin-top:3px;
+}
+
+.closeResults{
+  padding:10px 16px;
+  font-size:15px;
+  white-space:nowrap;
+  background:#f47da0;
+  box-shadow:0 3px 0 #c8597b;
+}
+
+.resultsGrid{
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  grid-auto-rows:minmax(150px,1fr);
+  align-content:stretch;
+  gap:8px;
+  overflow:auto;
+}
+
+.resultCard{
+  min-width:0;
+  min-height:0;
+  background:white;
+  border:2px solid #dcecf3;
+  border-radius:12px;
+  padding:7px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+.resultCard h3{
+  font-size:clamp(11px,1vw,15px);
+  margin:0 0 5px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.resultImages{
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:5px;
+}
+
+.resultImages figure{
+  min-width:0;
+  min-height:0;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+
+.resultImages figcaption{
+  text-align:center;
+  font-size:clamp(8px,.65vw,11px);
+  font-weight:800;
+  color:#6a7c8d;
+}
+
+.resultImages img{
+  width:100%;
+  height:100%;
+  min-height:0;
+  object-fit:contain;
+  border:1px solid #e2eaf0;
+  border-radius:6px;
+  background:white;
+}
+
+@media(max-width:600px){
+  main{padding:8px}
+  .homeHero{min-height:calc(100vh - 16px);padding:20px 12px}
+  .homeChoices{gap:14px}
+  .homeChoices button{width:100%}
+  .homePictures{gap:12px}
+  .homePerson img{width:125px;height:150px}
+  .musicToggle{top:6px;right:6px;font-size:11px;padding:8px 10px}
+  .drawCanvas{height:300px}
+  .writeBlank{height:85px;width:70vw}
+  .resultsGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(165px,1fr)}
+  .resultsFull{overflow:auto}
+  .resultCard{min-height:165px}
+  .resultsHead{align-items:flex-start}
+}
+
+.zh{display:block;font-size:.78em;font-weight:700;color:#607084;margin-top:2px;line-height:1.25}
+button .zh{color:inherit;opacity:.9}
+.pill .zh{color:#08774b}
+label .zh,.toolLabel .zh{font-size:.82em}
+</style>
+</head>
+
+<body>
+
+<button id="musicToggle" class="musicToggle" onclick="toggleMusic()">🎵 MUSIC: OFF<span class="zh">音樂：關</span></button>
+
 <main>
-<section id="home" class="homeHero center">
- <div class="heroDecor" aria-hidden="true">🌳　☀️　🦋　🌼</div>
- <div class="basketEmoji" aria-hidden="true">🧺🍉🍓🥪</div>
- <h2>LET'S HAVE A PICNIC!</h2><p>Ready to write, draw, and play?</p>
- <div class="homeChoices">
-  <button class="homeRole teacherRole" onclick="show('teacherSetup')"><img src="https://raw.githubusercontent.com/marionbunyi/picnic/main/teacher.png" alt="Teacher"><span>TEACHER</span></button>
-  <button class="homeRole studentRole" onclick="show('studentJoin')"><img src="https://raw.githubusercontent.com/marionbunyi/picnic/main/student.png" alt="Student"><span>STUDENT</span></button>
- </div>
- <div class="heroDecor bottomDecor" aria-hidden="true">🌷　🍀　🌻　🧃</div>
+
+<!-- HOMEPAGE -->
+
+<section id="home" class="homeHero">
+
+<h2>LET'S HAVE A PICNIC!<span class="zh">我們一起去野餐吧！</span></h2>
+
+<div class="homePictures">
+
+<div class="homePerson">
+<img src="https://raw.githubusercontent.com/marionbunyi/picnic/main/teacher.png" alt="Teacher">
+</div>
+
+<div class="homePerson">
+<img src="https://raw.githubusercontent.com/marionbunyi/picnic/main/student.png" alt="Student">
+</div>
+
+</div>
+
+<div class="homeChoices">
+<button onclick="show('teacherSetup')">TEACHER<span class="zh">老師</span></button>
+<button class="yellow" onclick="show('studentJoin')">STUDENT<span class="zh">學生</span></button>
+</div>
+
 </section>
-<section id="teacherSetup" class="card hidden"><h2>👩‍🏫 Teacher Room</h2><p>Create your class game room to get a joining code.</p><button onclick="createRoom()">🎲 CREATE GAME ROOM</button><div id="roomCreated" class="hidden">
-<div class="center dashboardSection"><p>Your class game code</p><h1 id="roomCode" style="letter-spacing:8px;color:#08774b"></h1><p class="hint">Students enter this code to join.</p><div class="status" id="teacherStatus">Connecting...</div><div class="row"><div class="pill">👧 Joined: <span id="joinedCount">0</span></div><div class="pill">📩 Submitted: <span id="submittedCount">0</span></div></div></div>
+
+<!-- TEACHER -->
+
+<section id="teacherSetup" class="card hidden">
+
+<h2>Teacher Room</h2>
+<p>Create your class game room to get a joining code.</p>
+
+<button onclick="createRoom()">CREATE GAME ROOM</button>
+
+<div id="roomCreated" class="hidden">
+
+<div class="center dashboardSection">
+<p>Your class game code</p>
+<h1 id="roomCode" style="letter-spacing:8px;color:#08774b"></h1>
+<p class="hint">Students enter this code to join.</p>
+
+<div class="status" id="teacherStatus">Connecting...</div>
+
+<div class="row">
+<div class="pill">Joined: <span id="joinedCount">0</span></div>
+<div class="pill">Submitted: <span id="submittedCount">0</span></div>
+</div>
+</div>
+
 <div class="timerPanel">
- <h3>⏱️ Round timer</h3>
- <div class="timerInputs"><label>Minutes <input id="timerMinutes" type="number" min="0" max="30" value="2"></label><label>Seconds <input id="timerSeconds" type="number" min="0" max="59" value="0"></label></div>
- <div class="timerReadout" id="teacherTimer">02:00</div>
- <p class="hint center">Set the time, then press START / NEXT ROUND.</p>
+<h3>Timer</h3>
+
+<div class="timerInputs">
+<label>Minutes
+<input id="timerMinutes" type="number" min="0" max="30" value="2">
+</label>
+
+<label>Seconds
+<input id="timerSeconds" type="number" min="0" max="59" value="0">
+</label>
 </div>
-<div class="toolbar"><button onclick="startRound()">🚀 START / NEXT ROUND</button><button id="workToggle" class="yellow" onclick="toggleReveal()">👀 SHOW STUDENT WORK</button><button class="secondary" onclick="refreshTeacher()">🔄 REFRESH</button></div><p class="center">Round <b id="roundNumber">0</b></p><div class="dashboardSection"><h2>🏆 First 3 to submit</h2><div id="topList" class="toplist"></div></div><div class="dashboardSection"><h2>🖼️ Students' answers & drawings</h2><div id="gallery"></div></div></div><button class="secondary" onclick="show('home')">⬅ BACK</button></section>
-<section id="studentJoin" class="card hidden"><h2>✏️ Join the class game</h2><label>Your name</label><input id="studentName" maxlength="30" placeholder="Type your name"><label>Game code</label><input id="joinCode" maxlength="8" placeholder="Enter code" autocapitalize="characters"><div class="toolbar"><button onclick="joinRoom()">JOIN GAME</button><button class="secondary" onclick="show('home')">BACK</button></div><div id="joinMessage" class="status"></div></section>
-<section id="studentGame" class="card hidden"><div class="row"><div><span class="pill" id="studentRound">⏳ Waiting</span></div><div class="studentTimer" id="studentTimer">⏱️ --:--</div><div style="text-align:right"><span class="pill" id="studentConnection">Connected</span></div></div><div id="waiting" class="center"><h2>You're in! 🎉</h2><p>Wait for your teacher to start the round.</p></div><div id="task" class="hidden"><div class="headline center">Write your answer in the blank!</div><div class="sentenceLine"><span>I will bring</span><canvas id="writeCanvas" class="writeBlank" width="850" height="200" aria-label="Write answer in the sentence blank"></canvas><span>.</span></div><p class="hint center">✍️ Write your answer above with your finger or stylus.</p><label>🎨 Draw the same item here:</label>
-<div class="drawingTools" aria-label="Drawing controls">
-  <div class="colorTools"><span class="toolLabel">Choose a color</span>
-    <button type="button" class="colorDot selected" data-color="#222222" aria-label="Black" style="background:#222222" onclick="chooseColor(this)"></button>
-    <button type="button" class="colorDot" data-color="#e53935" aria-label="Red" style="background:#e53935" onclick="chooseColor(this)"></button>
-    <button type="button" class="colorDot" data-color="#ff9800" aria-label="Orange" style="background:#ff9800" onclick="chooseColor(this)"></button>
-    <button type="button" class="colorDot" data-color="#f5c400" aria-label="Yellow" style="background:#f5c400" onclick="chooseColor(this)"></button>
-    <button type="button" class="colorDot" data-color="#28a745" aria-label="Green" style="background:#28a745" onclick="chooseColor(this)"></button>
-    <button type="button" class="colorDot" data-color="#2196f3" aria-label="Blue" style="background:#2196f3" onclick="chooseColor(this)"></button>
-    <button type="button" class="colorDot" data-color="#8e44ad" aria-label="Purple" style="background:#8e44ad" onclick="chooseColor(this)"></button>
-    <button type="button" class="colorDot" data-color="#ff69b4" aria-label="Pink" style="background:#ff69b4" onclick="chooseColor(this)"></button>
-  </div>
-  <div class="brushTools"><label for="brushSize">Brush size</label><input id="brushSize" type="range" min="3" max="28" value="14" oninput="setBrushSize(this.value)"><span id="brushSizeLabel">14</span><button type="button" class="secondary eraseBtn" onclick="toggleEraser()" id="eraserButton">🧽 Eraser</button></div>
+
+<div class="timerReadout" id="teacherTimer">02:00</div>
+<p class="hint">Set the time, then press START.</p>
 </div>
-<canvas id="drawCanvas" class="drawCanvas" width="1000" height="500" aria-label="Drawing area"></canvas><div class="toolbar"><button id="submitBtn" onclick="submitWork()">📩 SUBMIT</button></div><p id="studentMessage" class="status center"></p></div><div id="submittedWait" class="hidden center"><h2>🎉 Submitted!</h2><p>Great job! Wait for your teacher.</p></div></section>
+
+<div class="toolbar">
+<button onclick="startRound()">START</button>
+<button class="yellow" onclick="restartTimer()">RESTART TIMER</button>
+<button id="workToggle" class="yellow" onclick="toggleReveal()">SHOW STUDENT WORK</button>
+<button class="secondary" onclick="refreshTeacher()">REFRESH</button>
+</div>
+
+
+
+<div class="dashboardSection">
+<h2>First 3 to submit</h2>
+<div id="topList" class="toplist"></div>
+</div>
+
+<div class="dashboardSection">
+<h2>Students' answers & drawings</h2>
+<div id="gallery"></div>
+</div>
+
+</div>
+
+<button class="secondary" onclick="show('home')">BACK</button>
+</section>
+
+<!-- STUDENT JOIN -->
+
+<section id="studentJoin" class="card hidden">
+
+<h2>Join the class game<span class="zh">加入班級遊戲</span></h2>
+
+<label>Your name<span class="zh">你的名字</span></label>
+<input id="studentName" maxlength="30" placeholder="Type your name / 請輸入名字">
+
+<label>Game code<span class="zh">遊戲代碼</span></label>
+<input id="joinCode" maxlength="8" placeholder="Enter code / 請輸入代碼" autocapitalize="characters">
+
+<div class="toolbar">
+<button onclick="joinRoom()">JOIN GAME<span class="zh">加入遊戲</span></button>
+<button class="secondary" onclick="show('home')">BACK<span class="zh">返回</span></button>
+</div>
+
+<div id="joinMessage" class="status"></div>
+</section>
+
+<!-- STUDENT GAME -->
+
+<section id="studentGame" class="card hidden">
+
+<div class="row">
+<div><span class="pill" id="studentRound">Waiting<span class="zh">等待中</span></span></div>
+<div class="studentTimer" id="studentTimer">--:--</div>
+<div style="text-align:right">
+<span class="pill" id="studentConnection">Connected<span class="zh">已連線</span></span>
+</div>
+</div>
+
+<div id="waiting" class="center">
+<h2>You're in!<span class="zh">你已成功加入！</span></h2>
+<p>Wait for your teacher to start the round.<span class="zh">請等待老師開始回合。</span></p>
+</div>
+
+<div id="task" class="hidden">
+
+<div class="headline center">Write your answer in the blank!<span class="zh">在空格中寫下你的答案！</span></div>
+
+<div class="sentenceLine">
+<span>I will bring<span class="zh">我要帶</span></span>
+<canvas id="writeCanvas" class="writeBlank" width="850" height="200"></canvas>
+<span>.</span>
+</div>
+
+
+
+<label>Draw the same item here:</label>
+
+<div class="drawingTools">
+
+<div class="colorTools">
+<span class="toolLabel">Color</span>
+
+<button class="colorDot selected" data-color="#222222" style="background:#222222" onclick="chooseColor(this)" aria-label="Black"></button>
+<button class="colorDot" data-color="#ffffff" style="background:#ffffff" onclick="chooseColor(this)" aria-label="White"></button>
+
+<button class="colorDot" data-color="#e53935" style="background:#e53935" onclick="chooseColor(this)" aria-label="Red"></button>
+<button class="colorDot" data-color="#ff7777" style="background:#ff7777" onclick="chooseColor(this)" aria-label="Light red"></button>
+
+<button class="colorDot" data-color="#ff9800" style="background:#ff9800" onclick="chooseColor(this)" aria-label="Orange"></button>
+<button class="colorDot" data-color="#ffc078" style="background:#ffc078" onclick="chooseColor(this)" aria-label="Light orange"></button>
+
+<button class="colorDot" data-color="#f5c400" style="background:#f5c400" onclick="chooseColor(this)" aria-label="Yellow"></button>
+<button class="colorDot" data-color="#fff176" style="background:#fff176" onclick="chooseColor(this)" aria-label="Light yellow"></button>
+
+<button class="colorDot" data-color="#28a745" style="background:#28a745" onclick="chooseColor(this)" aria-label="Green"></button>
+<button class="colorDot" data-color="#81c784" style="background:#81c784" onclick="chooseColor(this)" aria-label="Light green"></button>
+<button class="colorDot" data-color="#00695c" style="background:#00695c" onclick="chooseColor(this)" aria-label="Dark green"></button>
+
+<button class="colorDot" data-color="#2196f3" style="background:#2196f3" onclick="chooseColor(this)" aria-label="Blue"></button>
+<button class="colorDot" data-color="#90caf9" style="background:#90caf9" onclick="chooseColor(this)" aria-label="Light blue"></button>
+<button class="colorDot" data-color="#0d47a1" style="background:#0d47a1" onclick="chooseColor(this)" aria-label="Dark blue"></button>
+
+<button class="colorDot" data-color="#8e44ad" style="background:#8e44ad" onclick="chooseColor(this)" aria-label="Purple"></button>
+<button class="colorDot" data-color="#ce93d8" style="background:#ce93d8" onclick="chooseColor(this)" aria-label="Light purple"></button>
+
+<button class="colorDot" data-color="#ff69b4" style="background:#ff69b4" onclick="chooseColor(this)" aria-label="Pink"></button>
+<button class="colorDot" data-color="#f8bbd0" style="background:#f8bbd0" onclick="chooseColor(this)" aria-label="Light pink"></button>
+
+<button class="colorDot" data-color="#795548" style="background:#795548" onclick="chooseColor(this)" aria-label="Brown"></button>
+<button class="colorDot" data-color="#9e9e9e" style="background:#9e9e9e" onclick="chooseColor(this)" aria-label="Gray"></button>
+
+</div>
+
+<div class="brushTools">
+<label for="brushSize">Brush size</label>
+<input id="brushSize" type="range" min="3" max="28" value="14" oninput="setBrushSize(this.value)">
+<span id="brushSizeLabel">14</span>
+</div>
+
+<div class="toolbar">
+<button type="button" class="secondary eraseBtn" id="drawEraser" onclick="toggleEraser()">ERASER<span class="zh">橡皮擦</span></button>
+</div>
+
+</div>
+
+<canvas id="drawCanvas" class="drawCanvas" width="1000" height="500"></canvas>
+
+<div class="toolbar">
+<button id="submitBtn" onclick="submitWork()">SUBMIT<span class="zh">提交</span></button>
+</div>
+
+<p id="studentMessage" class="status center"></p>
+</div>
+
+<div id="submittedWait" class="hidden center">
+<h2>Submitted!<span class="zh">已提交！</span></h2>
+<p>Great job! Wait for your teacher.<span class="zh">做得好！請等待老師。</span></p>
+<button type="button" class="yellow" id="editWorkBtn" onclick="editWork()">EDIT WORK<span class="zh">修改作品</span></button>
+</div>
+
+</section>
 </main>
-<section id="resultsFull" class="resultsFull hidden" aria-label="Full screen student results"><div class="resultsHead"><div><h2>🧺 LET'S HAVE A PICNIC! — CLASS RESULTS</h2><div id="resultsSummary">Student submissions</div></div><button class="closeResults" onclick="toggleReveal()">✕ CLOSE RESULTS</button></div><div id="resultsGrid" class="resultsGrid"></div></section>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<!-- FULL SCREEN RESULTS -->
+
+<section id="resultsFull" class="resultsFull hidden">
+
+<div class="resultsHead">
+<div>
+<h2>LET'S HAVE A PICNIC! — CLASS RESULTS</h2>
+<div id="resultsSummary">Student submissions</div>
+</div>
+<button class="closeResults" onclick="toggleReveal()">CLOSE RESULTS</button>
+</div>
+
+<div id="resultsGrid" class="resultsGrid"></div>
+</section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
 <script>
 let answersVisible=false;
-let musicOn=false,audioCtx=null,musicTimer=null,musicStep=0,serverOffset=0,timerTicker=null;
-const firebaseConfig={apiKey:"AIzaSyCQsoC3mYX8n9OPtReBCkiX9pMg9YxE34",authDomain:"drawing-reveal.firebaseapp.com",databaseURL:"https://drawing-reveal-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"drawing-reveal",storageBucket:"drawing-reveal.firebasestorage.app",messagingSenderId:"120401215529",appId:"1:120401215529:web:a3f17cb8fe0c6ea8765c38",measurementId:"G-NFWGH0J75B"};
-firebase.initializeApp(firebaseConfig);const db=firebase.database();db.ref('.info/serverTimeOffset').on('value',snap=>{serverOffset=Number(snap.val()||0)});startTimerTicker();let room='',studentId='',studentLabel='',isTeacher=false,roomListener=null,roomData=null,hasWriting=false,hasDrawing=false,activeCanvas=null,submittedRound=0;
+let musicOn=false,audioCtx=null,musicTimer=null,musicStep=0;
+let serverOffset=0,timerTicker=null;
+
+const firebaseConfig={
+apiKey:"AIzaSyCQsoC3mYX8n9OPtReBCkiX9pMg9YxE34",
+authDomain:"drawing-reveal.firebaseapp.com",
+databaseURL:"https://drawing-reveal-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId:"drawing-reveal",
+storageBucket:"drawing-reveal.firebasestorage.app",
+messagingSenderId:"120401215529",
+appId:"1:120401215529:web:a3f17cb8fe0c6ea8765c38",
+measurementId:"G-NFWGH0J75B"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+
+db.ref('.info/serverTimeOffset').on('value',snap=>{
+serverOffset=Number(snap.val()||0);
+});
+
+startTimerTicker();
+
+let room='',studentId='',studentLabel='',isTeacher=false;
+let roomListener=null,roomData=null;
+let hasWriting=false,hasDrawing=false;
+let activeCanvas=null,submittedRound=0;
+let autoSubmitInProgress=false,editingSubmission=false;
+
 function serverNow(){return Date.now()+serverOffset}
-function formatTime(ms){const total=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0')}
+
+function formatTime(ms){
+const total=Math.max(0,Math.ceil(ms/1000));
+return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+}
+
 function updateTimers(){
- const deadline=Number(roomData?.deadline||0),active=!!roomData?.active,remaining=deadline-serverNow();
- const teacher=document.getElementById('teacherTimer'),student=document.getElementById('studentTimer');
- if(teacher){teacher.textContent=deadline?formatTime(remaining):'--:--';teacher.classList.toggle('timerExpired',!!deadline&&remaining<=0)}
- if(student){student.textContent=deadline?'⏱️ '+formatTime(remaining):'⏱️ --:--';student.classList.toggle('timerExpired',!!deadline&&remaining<=0)}
- const expired=active&&deadline>0&&remaining<=0,submit=document.getElementById('submitBtn');
- if(submit&&expired&&!document.getElementById('task').classList.contains('hidden')){submit.disabled=true;document.getElementById('studentMessage').textContent="⏰ Time's up! Please wait for your teacher."}
+const deadline=Number(roomData?.deadline||0);
+const active=!!roomData?.active;
+const remaining=deadline-serverNow();
+
+const teacher=document.getElementById('teacherTimer');
+const student=document.getElementById('studentTimer');
+
+if(teacher){
+teacher.textContent=deadline?formatTime(remaining):'--:--';
+teacher.classList.toggle('timerExpired',!!deadline&&remaining<=0);
 }
-function startTimerTicker(){if(timerTicker)clearInterval(timerTicker);timerTicker=setInterval(updateTimers,250)}
+
+if(student){
+student.textContent=deadline?formatTime(remaining):'--:--';
+student.classList.toggle('timerExpired',!!deadline&&remaining<=0);
+}
+
+const expired=active&&deadline>0&&remaining<=0;
+const submit=document.getElementById('submitBtn');
+
+if(expired&&!isTeacher&&!document.getElementById('task').classList.contains('hidden')){
+  if(!autoSubmitInProgress) submitWork(true);
+}
+}
+
+function startTimerTicker(){
+if(timerTicker)clearInterval(timerTicker);
+timerTicker=setInterval(updateTimers,250);
+}
+
 function toggleMusic(){
- const btn=document.getElementById('musicToggle');
- if(musicOn){musicOn=false;if(musicTimer)clearInterval(musicTimer);musicTimer=null;if(audioCtx)audioCtx.suspend();btn.textContent='🎵 MUSIC: OFF';return}
- const AC=window.AudioContext||window.webkitAudioContext;if(!AC){btn.textContent='🎵 MUSIC UNAVAILABLE';return}
- if(!audioCtx)audioCtx=new AC();audioCtx.resume();musicOn=true;btn.textContent='🎵 MUSIC: ON';
- const notes=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46,523.25,587.33,659.25,587.33,440,523.25,659.25,523.25];
- function playNote(){if(!musicOn||!audioCtx)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=notes[musicStep++%notes.length];gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.045,audioCtx.currentTime+.04);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.34);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.36)}
- playNote();musicTimer=setInterval(playNote,420);
+const btn=document.getElementById('musicToggle');
+
+if(musicOn){
+musicOn=false;
+if(musicTimer)clearInterval(musicTimer);
+musicTimer=null;
+if(audioCtx)audioCtx.suspend();
+btn.innerHTML='🎵 MUSIC: OFF<span class="zh">音樂：關</span>'; 
+return;
 }
-function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
-function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
-async function createRoom(){try{room=makeCode();isTeacher=true;await db.ref('rooms/'+room).set({createdAt:firebase.database.ServerValue.TIMESTAMP,round:0,active:false,revealed:false,students:{},submissions:{}});document.getElementById('roomCode').textContent=room;document.getElementById('roomCreated').classList.remove('hidden');show('teacherSetup');listenRoom()}catch(e){alert('Could not create room. Please check Firebase connection and try again.')}}
-function listenRoom(){if(roomListener)db.ref('rooms/'+room).off('value',roomListener);roomListener=snap=>{roomData=snap.val()||{};if(isTeacher)renderTeacher();else renderStudent()};db.ref('rooms/'+room).on('value',roomListener)}
-function renderTeacher(){if(!roomData)return;const students=roomData.students||{},subs=roomData.submissions||{},round=Number(roomData.round||0);document.getElementById('joinedCount').textContent=Object.keys(students).length;const current=Object.values(subs).filter(s=>Number(s.round)===round);document.getElementById('submittedCount').textContent=current.length;document.getElementById('roundNumber').textContent=round;document.getElementById('teacherStatus').textContent='🟢 Connected to Firebase';const gallery=document.getElementById('gallery');gallery.innerHTML='';const sorted=current.sort((a,b)=>(a.submittedAt||0)-(b.submittedAt||0));document.getElementById('topList').innerHTML=sorted.slice(0,3).map((s,i)=>`<div class="topitem">${['🥇','🥈','🥉'][i]} ${esc(s.name||'Student')}</div>`).join('')||'<span class="hint">No submissions yet.</span>';sorted.forEach(s=>{const card=document.createElement('div');card.className='submission';card.innerHTML=`<h3>👤 ${esc(s.name||'Student')}</h3><div class="subLabel">✍️ Handwritten answer</div><img alt="Student handwritten answer" src="${s.answerImage||''}"><div class="subLabel">🎨 Drawing</div><img alt="Student drawing" src="${s.drawing||''}">`;gallery.appendChild(card)});const fullGrid=document.getElementById('resultsGrid');if(fullGrid){fullGrid.innerHTML='';sorted.forEach(s=>{const c=document.createElement('article');c.className='resultCard';c.innerHTML=`<h3>👤 ${esc(s.name||'Student')}</h3><div class='resultImages'><figure><figcaption>WRITE</figcaption><img alt='Handwriting' src="${s.answerImage||''}"></figure><figure><figcaption>DRAW</figcaption><img alt='Drawing' src="${s.drawing||''}"></figure></div>`;fullGrid.appendChild(c)});document.getElementById('resultsSummary').textContent=`${sorted.length} submitted · ${Object.keys(students).length} joined · Class view (6 × 4)`;}const revealBtn=document.getElementById('workToggle');gallery.classList.toggle('hidden',!answersVisible);document.getElementById('topList').classList.toggle('hidden',!answersVisible);const full=document.getElementById('resultsFull');if(full)full.classList.toggle('hidden',!answersVisible);if(revealBtn)revealBtn.textContent=answersVisible?'🙈 HIDE STUDENT WORK':'👀 SHOW STUDENT WORK';}
-async function startRound(){if(!room)return;try{const mins=Math.max(0,Math.min(30,Number(document.getElementById('timerMinutes').value)||0));const secs=Math.max(0,Math.min(59,Number(document.getElementById('timerSeconds').value)||0));const duration=Math.max(10,mins*60+secs);const ref=db.ref('rooms/'+room),snap=await ref.get(),d=snap.val()||{};await ref.update({round:Number(d.round||0)+1,active:true,revealed:false,durationSeconds:duration,deadline:serverNow()+duration*1000})}catch(e){alert('Unable to start the round. Try again.')}}
-function toggleReveal(){answersVisible=!answersVisible;renderTeacher();}
+
+const AC=window.AudioContext||window.webkitAudioContext;
+if(!AC){btn.textContent='MUSIC UNAVAILABLE';return}
+
+if(!audioCtx)audioCtx=new AC();
+audioCtx.resume();
+musicOn=true;
+btn.innerHTML='🎵 MUSIC: ON<span class="zh">音樂：開</span>'; 
+
+const notes=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46,523.25,587.33,659.25,587.33,440,523.25,659.25,523.25];
+
+function playNote(){
+if(!musicOn||!audioCtx)return;
+const osc=audioCtx.createOscillator();
+const gain=audioCtx.createGain();
+osc.type='sine';
+osc.frequency.value=notes[musicStep++%notes.length];
+gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(.045,audioCtx.currentTime+.04);
+gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.34);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime+.36);
+}
+
+playNote();
+musicTimer=setInterval(playNote,420);
+}
+
+function show(id){
+document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+
+function makeCode(){
+return Math.random().toString(36).slice(2,8).toUpperCase();
+}
+
+async function createRoom(){
+try{
+room=makeCode();
+isTeacher=true;
+
+await db.ref('rooms/'+room).set({
+createdAt:firebase.database.ServerValue.TIMESTAMP,
+round:0,
+active:false,
+revealed:false,
+students:{},
+submissions:{}
+});
+
+document.getElementById('roomCode').textContent=room;
+document.getElementById('roomCreated').classList.remove('hidden');
+show('teacherSetup');
+listenRoom();
+
+}catch(e){
+alert('Could not create room. Please check Firebase connection and try again.');
+}
+}
+
+function listenRoom(){
+if(roomListener)db.ref('rooms/'+room).off('value',roomListener);
+
+roomListener=snap=>{
+roomData=snap.val()||{};
+if(isTeacher)renderTeacher();
+else renderStudent();
+};
+
+db.ref('rooms/'+room).on('value',roomListener);
+}
+
+function renderTeacher(){
+if(!roomData)return;
+
+const students=roomData.students||{};
+const subs=roomData.submissions||{};
+const round=Number(roomData.round||0);
+
+document.getElementById('joinedCount').textContent=Object.keys(students).length;
+
+const current=Object.values(subs).filter(s=>Number(s.round)===round);
+
+document.getElementById('submittedCount').textContent=current.length;
+
+document.getElementById('teacherStatus').textContent='Connected to Firebase';
+
+const gallery=document.getElementById('gallery');
+gallery.innerHTML='';
+
+const sorted=current.sort((a,b)=>(a.submittedAt||0)-(b.submittedAt||0));
+
+document.getElementById('topList').innerHTML=
+sorted.slice(0,3).map((s,i)=>
+`<div class="topitem">${['🥇','🥈','🥉'][i]} ${esc(s.name||'Student')}</div>`
+).join('')||'<span class="hint">No submissions yet.</span>';
+
+sorted.forEach(s=>{
+const card=document.createElement('div');
+card.className='submission';
+card.innerHTML=`
+<h3>${esc(s.name||'Student')}</h3>
+<div class="subLabel">Handwritten answer</div>
+<img alt="Student handwritten answer" src="${s.answerImage||''}">
+<div class="subLabel">Drawing</div>
+<img alt="Student drawing" src="${s.drawing||''}">
+`;
+gallery.appendChild(card);
+});
+
+const fullGrid=document.getElementById('resultsGrid');
+
+if(fullGrid){
+fullGrid.innerHTML='';
+
+sorted.forEach(s=>{
+const c=document.createElement('article');
+c.className='resultCard';
+c.innerHTML=`
+<h3>${esc(s.name||'Student')}</h3>
+<div class="resultImages">
+<figure>
+<figcaption>WRITE</figcaption>
+<img alt="Handwriting" src="${s.answerImage||''}">
+</figure>
+<figure>
+<figcaption>DRAW</figcaption>
+<img alt="Drawing" src="${s.drawing||''}">
+</figure>
+</div>
+`;
+fullGrid.appendChild(c);
+});
+
+document.getElementById('resultsSummary').textContent=
+`${sorted.length} submitted · ${Object.keys(students).length} joined`;
+}
+
+const revealBtn=document.getElementById('workToggle');
+
+gallery.classList.toggle('hidden',!answersVisible);
+document.getElementById('topList').classList.toggle('hidden',!answersVisible);
+document.getElementById('resultsFull').classList.toggle('hidden',!answersVisible);
+
+if(revealBtn){
+revealBtn.innerHTML=answersVisible?'HIDE STUDENT WORK<span class="zh">隱藏學生作品</span>':'SHOW STUDENT WORK<span class="zh">顯示學生作品</span>'; 
+}
+}
+
+function getTimerDuration(){
+const mins=Math.max(0,Math.min(30,Number(document.getElementById('timerMinutes').value)||0));
+const secs=Math.max(0,Math.min(59,Number(document.getElementById('timerSeconds').value)||0));
+return Math.max(10,mins*60+secs);
+}
+
+async function startRound(){
+if(!room)return;
+if(Number(roomData?.round||0)>=1){
+  alert('The game has already started. Use RESTART TIMER to reset the timer.');
+  return;
+}
+
+try{
+const duration=getTimerDuration();
+const ref=db.ref('rooms/'+room);
+
+await ref.update({
+round:1,
+active:true,
+revealed:false,
+durationSeconds:duration,
+deadline:serverNow()+duration*1000
+});
+
+}catch(e){
+alert('Unable to start the round. Try again.');
+}
+}
+
+/* Reset only the timer in the existing room.
+   Students stay connected and existing submissions are preserved. */
+async function restartTimer(){
+if(!room)return;
+if(Number(roomData?.round||0)<1){
+  alert('Press START first.');
+  return;
+}
+
+try{
+const duration=getTimerDuration();
+await db.ref('rooms/'+room).update({
+active:true,
+durationSeconds:duration,
+deadline:serverNow()+duration*1000
+});
+}catch(e){
+alert('Unable to restart the timer. Please try again.');
+}
+}
+
+function toggleReveal(){
+answersVisible=!answersVisible;
+renderTeacher();
+}
+
 function refreshTeacher(){renderTeacher()}
-async function joinRoom(){const name=document.getElementById('studentName').value.trim(),code=document.getElementById('joinCode').value.trim().toUpperCase(),msg=document.getElementById('joinMessage');if(!name||!code){msg.textContent='Please enter your name and game code.';return}room=code;studentLabel=name;studentId='s_'+Math.random().toString(36).slice(2,11);isTeacher=false;try{const snap=await db.ref('rooms/'+room).get();if(!snap.exists()){msg.textContent='Game code not found. Please check the code.';return}await db.ref('rooms/'+room+'/students/'+studentId).set({name,joinedAt:firebase.database.ServerValue.TIMESTAMP});msg.textContent='';show('studentGame');listenRoom()}catch(e){msg.textContent='Could not join. Check your connection and try again.'}}
-function renderStudent(){const d=roomData||{},round=Number(d.round||0),active=!!d.active;document.getElementById('studentConnection').textContent='🟢 Connected';document.getElementById('studentRound').textContent=round?'Round '+round:'Waiting for teacher';const wait=document.getElementById('waiting'),task=document.getElementById('task'),done=document.getElementById('submittedWait');if(!active||round===0){wait.classList.remove('hidden');task.classList.add('hidden');done.classList.add('hidden');return}wait.classList.add('hidden');const sub=(d.submissions||{})[studentId];if(sub&&Number(sub.round)===round){task.classList.add('hidden');done.classList.remove('hidden');return}done.classList.add('hidden');task.classList.remove('hidden');if(submittedRound!==round){submittedRound=round;document.getElementById('studentMessage').textContent='';clearCanvas('writeCanvas');clearCanvas('drawCanvas')}document.getElementById('submitBtn').disabled=false;document.getElementById('studentMessage').textContent='Please write and draw before submitting.'}
-const writeCanvas=document.getElementById('writeCanvas'),drawCanvas=document.getElementById('drawCanvas'),canvasMap={writeCanvas,drawCanvas},ctxMap={writeCanvas:writeCanvas.getContext('2d'),drawCanvas:drawCanvas.getContext('2d')};let currentColor='#222222',currentBrush=14,eraserOn=false;Object.values(ctxMap).forEach(c=>{c.lineWidth=currentBrush;c.lineCap='round';c.lineJoin='round';c.strokeStyle=currentColor});function point(e,c){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}
-Object.entries(canvasMap).forEach(([id,c])=>{c.addEventListener('pointerdown',e=>{if(document.getElementById('task').classList.contains('hidden'))return;activeCanvas=id;c.setPointerCapture(e.pointerId);const p=point(e,c);ctxMap[id].beginPath();ctxMap[id].moveTo(p.x,p.y);ctxMap[id].lineTo(p.x+0.01,p.y+0.01);ctxMap[id].stroke();if(id==='writeCanvas')hasWriting=true;else hasDrawing=true});c.addEventListener('pointermove',e=>{if(activeCanvas!==id)return;const p=point(e,c);ctxMap[id].lineTo(p.x,p.y);ctxMap[id].stroke();if(id==='writeCanvas')hasWriting=true;else hasDrawing=true});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>c.addEventListener(ev,()=>{if(activeCanvas===id)activeCanvas=null}))});
-function chooseColor(btn){currentColor=btn.dataset.color;eraserOn=false;Object.values(ctxMap).forEach(ctx=>{ctx.strokeStyle=currentColor;ctx.globalCompositeOperation='source-over'});document.querySelectorAll('.colorDot').forEach(b=>b.classList.toggle('selected',b===btn));document.getElementById('eraserButton').classList.remove('active');}
-function setBrushSize(v){currentBrush=Number(v)||14;Object.values(ctxMap).forEach(ctx=>ctx.lineWidth=currentBrush);document.getElementById('brushSizeLabel').textContent=String(currentBrush)}
-function toggleEraser(){eraserOn=!eraserOn;Object.values(ctxMap).forEach(ctx=>{ctx.globalCompositeOperation=eraserOn?'destination-out':'source-over';if(!eraserOn)ctx.strokeStyle=currentColor});document.getElementById('eraserButton').classList.toggle('active',eraserOn)}
-function clearCanvas(id){const c=canvasMap[id];ctxMap[id].clearRect(0,0,c.width,c.height);if(id==='writeCanvas')hasWriting=false;else hasDrawing=false}
-// Composite transparent canvas strokes onto white before exporting, preventing black backgrounds on teacher view.
-function exportWhiteCanvas(canvas, quality=0.82){const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;const tctx=temp.getContext('2d');tctx.fillStyle='#ffffff';tctx.fillRect(0,0,temp.width,temp.height);tctx.drawImage(canvas,0,0);return temp.toDataURL('image/jpeg',quality)}
-async function submitWork(){const msg=document.getElementById('studentMessage');if(!hasWriting){msg.textContent='✍️ Please write your answer in the blank first!';return}if(!hasDrawing){msg.textContent='🎨 Please draw your answer first!';return}const d=roomData||{};if(!d.active||d.revealed){msg.textContent='Please wait for the teacher to start a round.';return}if(d.deadline&&serverNow()>=Number(d.deadline)){msg.textContent="⏰ Time's up! Please wait for your teacher.";return}const btn=document.getElementById('submitBtn');btn.disabled=true;msg.textContent='Submitting…';try{const payload={name:studentLabel,answerImage:exportWhiteCanvas(writeCanvas,0.85),drawing:exportWhiteCanvas(drawCanvas,0.78),round:Number(d.round||0),submittedAt:firebase.database.ServerValue.TIMESTAMP};await db.ref('rooms/'+room+'/submissions/'+studentId).set(payload);msg.textContent='Submitted!';document.getElementById('task').classList.add('hidden');document.getElementById('submittedWait').classList.remove('hidden')}catch(e){console.error('Submission error:',e);msg.textContent='Submit failed: '+(e?.message||'network or Firebase error')+'. Please try again.';btn.disabled=false}}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-</script></body></html>
+
+async function joinRoom(){
+const name=document.getElementById('studentName').value.trim();
+const code=document.getElementById('joinCode').value.trim().toUpperCase();
+const msg=document.getElementById('joinMessage');
+
+if(!name||!code){
+msg.textContent='Please enter your name and game code.';
+return;
+}
+
+room=code;
+studentLabel=name;
+studentId='s_'+Math.random().toString(36).slice(2,11);
+isTeacher=false;
+
+try{
+const snap=await db.ref('rooms/'+room).get();
+
+if(!snap.exists()){
+msg.textContent='Game code not found. Please check the code.';
+return;
+}
+
+await db.ref('rooms/'+room+'/students/'+studentId).set({
+name,
+joinedAt:firebase.database.ServerValue.TIMESTAMP
+});
+
+msg.textContent='';
+show('studentGame');
+listenRoom();
+
+}catch(e){
+msg.textContent='Could not join. Check your connection and try again.';
+}
+}
+
+function renderStudent(){
+const d=roomData||{};
+const round=Number(d.round||0);
+const active=!!d.active;
+
+document.getElementById('studentConnection').textContent='Connected';
+document.getElementById('studentRound').textContent=round?'STARTED':'WAITING';
+
+const wait=document.getElementById('waiting');
+const task=document.getElementById('task');
+const done=document.getElementById('submittedWait');
+
+if(!active||round===0){
+wait.classList.remove('hidden');
+task.classList.add('hidden');
+done.classList.add('hidden');
+return;
+}
+
+wait.classList.add('hidden');
+
+const sub=(d.submissions||{})[studentId];
+
+if(sub&&Number(sub.round)===round){
+task.classList.add('hidden');
+done.classList.remove('hidden');
+return;
+}
+
+done.classList.add('hidden');
+task.classList.remove('hidden');
+
+if(submittedRound!==round){
+submittedRound=round;
+editingSubmission=false;
+autoSubmitInProgress=false;
+document.getElementById('submitBtn').innerHTML='SUBMIT<span class="zh">提交</span>';
+document.getElementById('studentMessage').textContent='';
+clearCanvas('writeCanvas');
+clearCanvas('drawCanvas');
+eraserStates.writeCanvas=false;
+eraserStates.drawCanvas=false;
+ctxMap.writeCanvas.globalCompositeOperation='source-over';
+ctxMap.drawCanvas.globalCompositeOperation='source-over';
+ctxMap.writeCanvas.strokeStyle=currentColor;
+ctxMap.drawCanvas.strokeStyle=currentColor;
+document.getElementById('drawEraser').classList.remove('active');
+}
+
+document.getElementById('submitBtn').disabled=false;
+document.getElementById('studentMessage').textContent='Please write and draw before submitting.';
+}
+
+/* LET STUDENTS REOPEN THEIR LATEST SUBMISSION WHILE TIME REMAINS */
+
+function editWork(){
+const d=roomData||{};
+const round=Number(d.round||0);
+const sub=(d.submissions||{})[studentId];
+
+if(!sub||Number(sub.round)!==round)return;
+if(d.deadline&&serverNow()>=Number(d.deadline)){
+  document.getElementById('submittedWait').querySelector('p').textContent=
+    "Time is up. Your work has been submitted.";
+  return;
+}
+
+editingSubmission=true;
+document.getElementById('submittedWait').classList.add('hidden');
+document.getElementById('task').classList.remove('hidden');
+document.getElementById('submitBtn').disabled=false;
+document.getElementById('submitBtn').innerHTML='RESUBMIT<span class="zh">重新提交</span>';
+document.getElementById('studentMessage').textContent='You can change your work, then submit again.';
+
+function loadCanvasImage(canvas,dataUrl,done){
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!dataUrl){done?.();return;}
+  const img=new Image();
+  img.onload=()=>{
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    done?.();
+  };
+  img.onerror=()=>done?.();
+  img.src=dataUrl;
+}
+loadCanvasImage(writeCanvas,sub.answerImage,()=>{hasWriting=canvasHasMarks(writeCanvas);});
+loadCanvasImage(drawCanvas,sub.drawing,()=>{hasDrawing=canvasHasMarks(drawCanvas);});
+}
+
+/* CANVAS AND DRAWING TOOLS */
+
+const writeCanvas=document.getElementById('writeCanvas');
+const drawCanvas=document.getElementById('drawCanvas');
+
+const canvasMap={writeCanvas,drawCanvas};
+
+const ctxMap={
+writeCanvas:writeCanvas.getContext('2d'),
+drawCanvas:drawCanvas.getContext('2d')
+};
+
+let currentColor='#222222';
+let currentBrush=14;
+let eraserStates={
+writeCanvas:false,
+drawCanvas:false
+};
+
+Object.values(ctxMap).forEach(c=>{
+c.lineWidth=currentBrush;
+c.lineCap='round';
+c.lineJoin='round';
+c.strokeStyle=currentColor;
+});
+
+function point(e,c){
+const r=c.getBoundingClientRect();
+return {
+x:(e.clientX-r.left)*c.width/r.width,
+y:(e.clientY-r.top)*c.height/r.height
+};
+}
+
+Object.entries(canvasMap).forEach(([id,c])=>{
+
+c.addEventListener('pointerdown',e=>{
+if(document.getElementById('task').classList.contains('hidden'))return;
+
+activeCanvas=id;
+c.setPointerCapture(e.pointerId);
+
+const ctx=ctxMap[id];
+const p=point(e,c);
+
+ctx.beginPath();
+ctx.moveTo(p.x,p.y);
+ctx.lineTo(p.x+0.01,p.y+0.01);
+ctx.stroke();
+
+if(id==='writeCanvas')hasWriting=true;
+else hasDrawing=true;
+});
+
+c.addEventListener('pointermove',e=>{
+if(activeCanvas!==id)return;
+
+const p=point(e,c);
+ctxMap[id].lineTo(p.x,p.y);
+ctxMap[id].stroke();
+
+if(id==='writeCanvas')hasWriting=true;
+else hasDrawing=true;
+});
+
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
+c.addEventListener(ev,()=>{
+if(activeCanvas===id)activeCanvas=null;
+});
+});
+
+});
+
+/* SELECT COLOR */
+
+function chooseColor(btn){
+currentColor=btn.dataset.color;
+
+document.querySelectorAll('.colorDot').forEach(b=>{
+b.classList.toggle('selected',b===btn);
+});
+
+Object.entries(ctxMap).forEach(([id,ctx])=>{
+if(!eraserStates[id]){
+ctx.globalCompositeOperation='source-over';
+ctx.strokeStyle=currentColor;
+}
+});
+
+/* Turn off both erasers when choosing a color */
+eraserStates.writeCanvas=false;
+eraserStates.drawCanvas=false;
+
+document.getElementById('drawEraser').classList.remove('active');
+}
+
+/* BRUSH SIZE */
+
+function setBrushSize(v){
+currentBrush=Number(v)||14;
+
+Object.values(ctxMap).forEach(ctx=>{
+ctx.lineWidth=currentBrush;
+});
+
+document.getElementById('brushSizeLabel').textContent=String(currentBrush);
+}
+
+/* ONE ERASER BUTTON FOR BOTH WRITING AND DRAWING CANVASES */
+
+function toggleEraser(){
+const turnOn=!(eraserStates.writeCanvas||eraserStates.drawCanvas);
+eraserStates.writeCanvas=turnOn;
+eraserStates.drawCanvas=turnOn;
+
+Object.entries(ctxMap).forEach(([id,ctx])=>{
+  if(turnOn){
+    ctx.globalCompositeOperation='destination-out';
+  }else{
+    ctx.globalCompositeOperation='source-over';
+    ctx.strokeStyle=currentColor;
+  }
+});
+
+document.getElementById('drawEraser').classList.toggle('active',turnOn);
+}
+
+/* CLEAR CANVAS FUNCTION USED WHEN A NEW ROUND STARTS */
+
+function clearCanvas(id){
+const c=canvasMap[id];
+ctxMap[id].clearRect(0,0,c.width,c.height);
+
+if(id==='writeCanvas')hasWriting=false;
+else hasDrawing=false;
+}
+
+/* EXPORT WHITE BACKGROUND */
+
+function exportWhiteCanvas(canvas,quality=0.82){
+const temp=document.createElement('canvas');
+temp.width=canvas.width;
+temp.height=canvas.height;
+
+const tctx=temp.getContext('2d');
+tctx.fillStyle='#ffffff';
+tctx.fillRect(0,0,temp.width,temp.height);
+tctx.drawImage(canvas,0,0);
+
+return temp.toDataURL('image/jpeg',quality);
+}
+
+/* SUBMIT */
+
+function canvasHasMarks(canvas){
+  const ctx=canvas.getContext('2d');
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  for(let i=3;i<pixels.length;i+=4){
+    if(pixels[i]!==0) return true;
+  }
+  return false;
+}
+
+async function submitWork(forceAuto=false){
+
+const msg=document.getElementById('studentMessage');
+const d=roomData||{};
+
+if(forceAuto){
+  if(autoSubmitInProgress)return;
+  autoSubmitInProgress=true;
+}else{
+  hasWriting=hasWriting||canvasHasMarks(writeCanvas);
+  hasDrawing=hasDrawing||canvasHasMarks(drawCanvas);
+
+  if(!hasWriting&&!hasDrawing){
+    msg.textContent='Please write or draw something first!';
+    return;
+  }
+
+  if(!d.active||d.revealed){
+    msg.textContent='Please wait for the teacher to start.';
+    return;
+  }
+
+  if(d.deadline&&serverNow()>=Number(d.deadline)){
+    msg.textContent="Time's up! Your work is being submitted.";
+    if(!autoSubmitInProgress) return submitWork(true);
+    return;
+  }
+}
+
+const btn=document.getElementById('submitBtn');
+btn.disabled=true;
+msg.textContent=forceAuto?'Time is up! Submitting your work…':'Submitting…';
+
+try{
+  // The same studentId is used every time, so resubmitting replaces
+  // the previous submission instead of creating another gallery entry.
+  const payload={
+    name:studentLabel,
+    answerImage:exportWhiteCanvas(writeCanvas,0.85),
+    drawing:exportWhiteCanvas(drawCanvas,0.78),
+    round:Number(d.round||0),
+    submittedAt:firebase.database.ServerValue.TIMESTAMP
+  };
+
+  await db.ref('rooms/'+room+'/submissions/'+studentId).set(payload);
+
+  editingSubmission=false;
+  msg.textContent='Submitted!';
+  document.getElementById('task').classList.add('hidden');
+  document.getElementById('submittedWait').classList.remove('hidden');
+  document.getElementById('submitBtn').innerHTML='SUBMIT<span class="zh">提交</span>';
+  document.getElementById('submittedWait').querySelector('p').textContent=
+    forceAuto?'Time is up. Your work has been submitted.':'Great job! Wait for your teacher.';
+}catch(e){
+  console.error('Submission error:',e);
+  msg.textContent='Submit failed: '+(e?.message||'network or Firebase error')+'. Please try again.';
+  btn.disabled=false;
+  if(forceAuto)autoSubmitInProgress=false;
+}
+}
+
+function esc(v){
+return String(v??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+}
+
+</script>
+</body>
+</html>
